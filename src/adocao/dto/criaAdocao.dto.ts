@@ -8,9 +8,6 @@ import {
 
 export class criaAdocaoDTO {
   @IsUUID()
-  idUsuario: string;
-
-  @IsUUID()
   idPet: string;
 
   @IsBoolean()

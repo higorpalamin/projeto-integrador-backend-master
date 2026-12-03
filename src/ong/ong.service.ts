@@ -40,7 +40,7 @@ export class ongService {
 
     ong.id = uuid();
     ong.nome = dadosOng.nome;
-    ong.razaosocial = dadosOng.razaosocial;
+    ong.razaoSocial = dadosOng.razaoSocial;
     ong.cnpj = dadosOng.cnpj;
     ong.email = dadosOng.email;
     ong.criarSenha(dadosOng.senha);

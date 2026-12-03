@@ -8,6 +8,7 @@ import { ongProviders } from '../ong/ong.providers.js';
 import { authService } from './auth.service.js';
 import { authController } from './auth.controller.js';
 import { jwtAuthGuard } from './jwt-auth.guard.js';
+import { dataBaseModule } from '../database/database.module.js';
 
 @Module({
   imports: [
@@ -22,12 +23,13 @@ import { jwtAuthGuard } from './jwt-auth.guard.js';
         },
       }),
     }),
+    dataBaseModule,
   ],
 
   controllers: [authController],
 
   providers: [authService, jwtAuthGuard, ...usuarioProviders, ...ongProviders],
 
-  exports: [authService, jwtAuthGuard],
+  exports: [authService, jwtAuthGuard, JwtModule],
 })
 export class authModule {}

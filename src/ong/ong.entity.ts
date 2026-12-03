@@ -1,5 +1,5 @@
 import * as bcrypt from 'bcrypt';
-import { Column, Entity, OneToMany, PrimaryColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryColumn, Relation } from 'typeorm';
 import { Pet } from '../pet/pet.entity.js';
 import { Adocao } from '../adocao/adocao.entity.js';
 
@@ -12,7 +12,7 @@ export class Ong {
   nome: string;
 
   @Column({ length: 255, nullable: false, unique: true })
-  razaosocial: string;
+  razaoSocial: string;
 
   @Column({ length: 14, nullable: false, unique: true })
   cnpj: string;

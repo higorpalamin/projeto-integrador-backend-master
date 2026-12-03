@@ -15,6 +15,8 @@ import { criaAdocaoDTO } from './dto/criaAdocao.dto.js';
 import { Pet, StatusPet } from '../pet/pet.entity.js';
 import { Usuario } from '../usuario/usuario.entity.js';
 
+type TipoConta = 'USUARIO' | 'ONG';
+
 @Injectable()
 export class adocaoService {
   constructor(
@@ -22,8 +24,8 @@ export class adocaoService {
     private dataSource: DataSource,
   ) {}
 
-  // Criar solicitação de adoção
-  async cadastrarAdocao(dados: criaAdocaoDTO) {
+  // CRIAR SOLICITAÇÃO DE ADOÇÃO
+  async cadastrarAdocao(dados: criaAdocaoDTO, idUsuario: string) {
     return this.dataSource.transaction(async (manager) => {
       // Buscar e bloquear o pet durante a transação
       const pet = await manager.findOne(Pet, {
@@ -43,7 +45,7 @@ export class adocaoService {
       }
 
       const usuario = await manager.findOne(Usuario, {
-        where: { id: dados.idUsuario },
+        where: { id: idUsuario },
       });
 
       if (!usuario) {
@@ -82,29 +84,26 @@ export class adocaoService {
     });
   }
 
-  // Listar todas as solicitações
-  async retornarTodasAdocoes() {
-    const adocoes = await this.dataSource.getRepository(Adocao).find({
-      relations: {
-        usuario: true,
-        pet: true,
-        ong: true,
-      },
-      order: {
-        dataSolicitacao: 'DESC',
-      },
-    });
+  // BUSCAR SOLICITAÇÃO POR ID
+  async retornarAdocaoPorID(id: string, idConta: string, tipo: TipoConta) {
+    const where =
+      tipo === 'USUARIO'
+        ? {
+            id_adocao: id,
+            usuario: { id: idConta },
+          }
+        : {
+            id_adocao: id,
+            ong: { id: idConta },
+          };
 
-    return adocoes.map((adocao) => this.removerSenhas(adocao));
-  }
-
-  // Buscar solicitação por ID
-  async retornarAdocaoPorID(id: string) {
     const adocao = await this.dataSource.getRepository(Adocao).findOne({
-      where: { id_adocao: id },
+      where,
       relations: {
         usuario: true,
-        pet: true,
+        pet: {
+          ong: true,
+        },
         ong: true,
       },
     });
@@ -116,7 +115,7 @@ export class adocaoService {
     return this.removerSenhas(adocao);
   }
 
-  // Listar solicitações de um usuário
+  // LISTAR SOLICITAÇÕES DE UM USUÁRIO
   async retornarAdocoesPorUsuario(idUsuario: string) {
     const adocoes = await this.dataSource.getRepository(Adocao).find({
       where: {
@@ -124,7 +123,9 @@ export class adocaoService {
       },
       relations: {
         usuario: true,
-        pet: true,
+        pet: {
+          ong: true,
+        },
         ong: true,
       },
       order: {
@@ -135,7 +136,7 @@ export class adocaoService {
     return adocoes.map((adocao) => this.removerSenhas(adocao));
   }
 
-  // Listar solicitações recebidas por uma ONG
+  // LISTAR SOLICITAÇÕES RECEBIDAS POR UMA ONG
   async retornarAdocoesPorOng(idOng: string) {
     const adocoes = await this.dataSource.getRepository(Adocao).find({
       where: {
@@ -143,7 +144,9 @@ export class adocaoService {
       },
       relations: {
         usuario: true,
-        pet: true,
+        pet: {
+          ong: true,
+        },
         ong: true,
       },
       order: {
@@ -154,11 +157,14 @@ export class adocaoService {
     return adocoes.map((adocao) => this.removerSenhas(adocao));
   }
 
-  // Aprovar solicitação
-  async aprovarAdocao(id: string) {
+  // APROVAR SOLICITAÇÃO
+  async aprovarAdocao(id: string, idOng: string) {
     return this.dataSource.transaction(async (manager) => {
       const adocao = await manager.findOne(Adocao, {
-        where: { id_adocao: id },
+        where: {
+          id_adocao: id,
+          ong: { id: idOng },
+        },
         relations: {
           pet: true,
         },
@@ -166,7 +172,9 @@ export class adocaoService {
       });
 
       if (!adocao) {
-        throw new NotFoundException('Solicitação de adoção não encontrada.');
+        throw new NotFoundException(
+          'Solicitação não encontrada ou não pertence a esta ONG.',
+        );
       }
 
       if (adocao.status !== StatusAdocao.PENDENTE) {
@@ -174,12 +182,21 @@ export class adocaoService {
       }
 
       const pet = await manager.findOne(Pet, {
-        where: { id: adocao.pet?.id },
+        where: {
+          id: adocao.pet.id,
+          ong: { id: idOng },
+        },
         lock: { mode: 'pessimistic_write' },
       });
 
       if (!pet) {
         throw new NotFoundException('Pet não encontrado.');
+      }
+
+      if (pet.status !== StatusPet.EM_PROCESSO) {
+        throw new ConflictException(
+          'O status atual do pet não permite aprovar esta solicitação.',
+        );
       }
 
       adocao.status = StatusAdocao.APROVADA;
@@ -192,7 +209,9 @@ export class adocaoService {
         where: { id_adocao: id },
         relations: {
           usuario: true,
-          pet: true,
+          pet: {
+            ong: true,
+          },
           ong: true,
         },
       });
@@ -201,11 +220,14 @@ export class adocaoService {
     });
   }
 
-  // Recusar solicitação
-  async recusarAdocao(id: string) {
+  // RECUSAR SOLICITAÇÃO
+  async recusarAdocao(id: string, idOng: string) {
     return this.dataSource.transaction(async (manager) => {
       const adocao = await manager.findOne(Adocao, {
-        where: { id_adocao: id },
+        where: {
+          id_adocao: id,
+          ong: { id: idOng },
+        },
         relations: {
           pet: true,
         },
@@ -213,7 +235,9 @@ export class adocaoService {
       });
 
       if (!adocao) {
-        throw new NotFoundException('Solicitação de adoção não encontrada.');
+        throw new NotFoundException(
+          'Solicitação não encontrada ou não pertence a esta ONG.',
+        );
       }
 
       if (adocao.status !== StatusAdocao.PENDENTE) {
@@ -221,12 +245,21 @@ export class adocaoService {
       }
 
       const pet = await manager.findOne(Pet, {
-        where: { id: adocao.pet?.id },
+        where: {
+          id: adocao.pet.id,
+          ong: { id: idOng },
+        },
         lock: { mode: 'pessimistic_write' },
       });
 
       if (!pet) {
         throw new NotFoundException('Pet não encontrado.');
+      }
+
+      if (pet.status !== StatusPet.EM_PROCESSO) {
+        throw new ConflictException(
+          'O status atual do pet não permite recusar esta solicitação.',
+        );
       }
 
       adocao.status = StatusAdocao.RECUSADA;
@@ -239,7 +272,9 @@ export class adocaoService {
         where: { id_adocao: id },
         relations: {
           usuario: true,
-          pet: true,
+          pet: {
+            ong: true,
+          },
           ong: true,
         },
       });
@@ -248,7 +283,7 @@ export class adocaoService {
     });
   }
 
-  // Remove senhas das relações antes de retornar os dados
+  // REMOVER SENHAS DAS RELAÇÕES
   private removerSenhas(adocao: Adocao) {
     const usuario = adocao.usuario
       ? { ...adocao.usuario, senha: undefined }
@@ -256,10 +291,23 @@ export class adocaoService {
 
     const ong = adocao.ong ? { ...adocao.ong, senha: undefined } : undefined;
 
+    const pet = adocao.pet
+      ? {
+          ...adocao.pet,
+          ong: adocao.pet.ong
+            ? {
+                ...adocao.pet.ong,
+                senha: undefined,
+              }
+            : undefined,
+        }
+      : undefined;
+
     return {
       ...adocao,
       usuario,
       ong,
+      pet,
     };
   }
 }

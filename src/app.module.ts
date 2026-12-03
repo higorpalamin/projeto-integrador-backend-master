@@ -6,6 +6,7 @@ import { ongModule } from './ong/ong.module.js';
 import { adocaoModule } from './adocao/adocao.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { authModule } from './auth/auth.module.js';
+import { dataBaseModule } from './database/database.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -14,6 +15,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    dataBaseModule,
     authModule,
     usuarioModule,
     petModule,

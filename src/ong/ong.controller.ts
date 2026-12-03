@@ -18,7 +18,7 @@ export class ongController {
   constructor(private readonly ongService: ongService) {}
 
   // Cadastrar ONG
-  @Post()
+  @Post('/cadastro')
   cadastrarOng(@Body() dadosOng: criaOngDTO) {
     return this.ongService.cadastrarOng(dadosOng);
   }

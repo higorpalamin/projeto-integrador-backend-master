@@ -17,7 +17,7 @@ export class criaOngDTO {
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
-  razaosocial: string;
+  razaoSocial: string;
 
   @IsString()
   @IsNotEmpty()
@@ -43,15 +43,15 @@ export class criaOngDTO {
   @IsOptional()
   @IsString()
   @MaxLength(255)
-  telefone?: string;
+  telefone: string;
 
   @IsOptional()
   @IsString()
   @MaxLength(255)
-  cidade?: string;
+  cidade: string;
 
   @IsOptional()
   @IsString()
   @MaxLength(255)
-  endereco?: string;
+  endereco: string;
 }

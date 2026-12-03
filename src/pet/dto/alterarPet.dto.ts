@@ -34,9 +34,11 @@ export class alterarPetDTO {
   idade: string;
 
   @IsBoolean()
+  @IsOptional()
   isVacinado: boolean;
 
   @IsBoolean()
+  @IsOptional()
   isCastrado: boolean;
 
   @IsString()

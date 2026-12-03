@@ -6,6 +6,7 @@ import {
   OneToOne,
   PrimaryColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { Ong } from '../ong/ong.entity.js';
 import { Pet } from '../pet/pet.entity.js';
 import { Usuario } from '../usuario/usuario.entity.js';
@@ -45,7 +46,7 @@ export class Adocao {
     onDelete: 'RESTRICT',
   })
   @JoinColumn({ name: 'idUsuario' })
-  usuario: Usuario;
+  usuario: Relation<Usuario>;
 
   @ManyToOne(() => Pet, (pet) => pet.adocoes, {
     nullable: false,

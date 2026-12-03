@@ -17,7 +17,7 @@ export class alteraOngDTO {
   @IsString()
   @IsOptional()
   @MaxLength(255)
-  razaosocial: string;
+  razaoSocial: string;
 
   @IsString()
   @IsOptional()

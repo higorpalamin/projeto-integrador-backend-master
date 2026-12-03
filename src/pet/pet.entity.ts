@@ -4,9 +4,9 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
-  OneToOne,
   PrimaryColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { Adocao } from '../adocao/adocao.entity.js';
 import { Ong } from '../ong/ong.entity.js';
 
@@ -73,7 +73,7 @@ export class Pet {
     onDelete: 'RESTRICT',
   })
   @JoinColumn({ name: 'idOng' })
-  ong: Ong;
+  ong: Relation<Ong>;
 
   // Uma pet pode possuir várias solicitações de adoção ao longo do tempo
   @OneToMany(() => Adocao, (adocao) => adocao.pet)
