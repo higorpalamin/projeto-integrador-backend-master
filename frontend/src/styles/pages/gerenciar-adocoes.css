@@ -1,0 +1,363 @@
+
+.adocoes-container {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  width: 100%;
+}
+
+.adocoes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.adocoes-eyebrow {
+  color: #319879;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.adocoes-header h1 {
+  color: #243d36;
+  font-size: 28px;
+  margin: 8px 0;
+}
+
+.adocoes-header p,
+.adocoes-panel-header p {
+  color: #829392;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.adocoes-indicators {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.adocao-indicator {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #fff;
+  padding: 22px;
+  border-radius: 14px;
+  border: 1px solid #e8efeb;
+}
+
+.adocao-indicator-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+
+.adocao-indicator p {
+  font-size: 12px;
+  color: #829392;
+  margin: 0 0 5px;
+}
+
+.adocao-indicator strong {
+  color: #243d36;
+  font-size: 24px;
+}
+
+.adocao-indicator.green .adocao-indicator-icon {
+  background: #e5f4ed;
+  color: #319879;
+}
+
+.adocao-indicator.blue .adocao-indicator-icon {
+  background: #e8f1fa;
+  color: #5689bb;
+}
+
+.adocao-indicator.orange .adocao-indicator-icon {
+  background: #fff1e2;
+  color: #e69a45;
+}
+
+.adocao-indicator.purple .adocao-indicator-icon {
+  background: #f0ebfa;
+  color: #8875cf;
+}
+
+.adocoes-panel {
+  padding: 25px;
+}
+
+.adocoes-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.adocoes-panel-header h2 {
+  color: #243d36;
+  font-size: 19px;
+  margin: 0 0 5px;
+}
+
+.adocoes-panel-header p {
+  margin: 0;
+}
+
+.adocoes-total {
+  color: #319879;
+  background: #e5f4ed;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.adocoes-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.adocoes-filters button {
+  border: 1px solid #e1eae5;
+  background: #fff;
+  color: #627b73;
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.adocoes-filters button:hover,
+.adocoes-filters button.active {
+  background: #319879;
+  border-color: #319879;
+  color: #fff;
+}
+
+.adocoes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.adocao-request-card {
+  display: grid;
+  grid-template-columns: 55px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid #e8efeb;
+  border-radius: 12px;
+}
+
+.adocao-pet-icon {
+  width: 55px;
+  height: 55px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #319879;
+  background: #e5f4ed;
+}
+
+.adocao-request-info {
+  min-width: 0;
+}
+
+.adocao-request-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.adocao-request-title h3 {
+  font-size: 17px;
+  color: #243d36;
+  margin: 0;
+}
+
+.adocao-request-info > p {
+  font-size: 13px;
+  color: #829392;
+  margin: 8px 0;
+}
+
+.adocao-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #829392;
+  font-size: 12px;
+}
+
+.adocao-status {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.adocao-status.pending {
+  background: #fff3df;
+  color: #c88731;
+}
+
+.adocao-status.approved {
+  background: #e5f4ed;
+  color: #319879;
+}
+
+.adocao-status.rejected {
+  background: #fdeaea;
+  color: #d45e5e;
+}
+
+.adocao-status.cancelled {
+  background: #edf0f1;
+  color: #71818a;
+}
+
+.adocao-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adocao-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.adocao-details-button {
+  background: #e5f4ed;
+  border: 1px solid #e5f4ed;
+  color: #319879;
+}
+
+.adocao-details-button:hover {
+  background: #d5ecdf;
+}
+
+.adocao-cancel-button {
+  background: #fff;
+  border: 1px solid #f0dada;
+  color: #d45e5e;
+}
+
+.adocao-cancel-button:hover {
+  background: #fdeaea;
+}
+
+.adocao-details {
+  grid-column: 1 / -1;
+  background: #f7faf8;
+  border-radius: 10px;
+  padding: 18px;
+  display: grid;
+  gap: 7px;
+}
+
+.adocao-details strong {
+  font-size: 13px;
+  color: #319879;
+}
+
+.adocao-details p {
+  font-size: 13px;
+  color: #627b73;
+  margin: 0 0 8px;
+}
+
+.adocoes-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 45px 15px;
+  color: #829392;
+}
+
+.adocoes-empty h3 {
+  color: #243d36;
+  font-size: 16px;
+  margin: 15px 0 5px;
+}
+
+.adocoes-empty p {
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .adocoes-indicators {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .adocoes-header h1 {
+    font-size: 23px;
+  }
+
+  .adocoes-indicators {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .adocao-indicator {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .adocao-indicator-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .adocoes-panel {
+    padding: 16px;
+  }
+
+  .adocoes-panel-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .adocao-request-card {
+    grid-template-columns: 45px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .adocao-pet-icon {
+    width: 45px;
+    height: 45px;
+  }
+
+  .adocao-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 400px) {
+  .adocoes-indicators {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   InternalServerErrorException,
@@ -18,29 +19,63 @@ export class usuarioService {
   ) {}
 
   // CADASTRAR USUARIO
-  async cadastrarUsuario(dadosUsuario: criaUsuarioDTO) {
+
+  async cadastrarUsuario(dadosUsuario: criaUsuarioDTO): Promise<string> {
+    const email = dadosUsuario.email.trim().toLowerCase();
+
+    // Verifica se as senhas são iguais
+    if (dadosUsuario.senha !== dadosUsuario.confirmarSenha) {
+      throw new BadRequestException('As senhas não coincidem.');
+    }
+
+    // Verifica se o e-mail já está cadastrado na tabela usuario
+    const usuarioExistente = await this.usuarioRepository.findOne({
+      where: { email },
+    });
+
+    if (usuarioExistente) {
+      throw new ConflictException('Este e-mail já está cadastrado.');
+    }
+
+    const cpfExistente = await this.usuarioRepository.findOne({
+      where: { cpf: dadosUsuario.cpf },
+    });
+
+    if (cpfExistente) {
+      throw new ConflictException('Este CPF já está cadastrado.');
+    }
+
+    const telefoneExistente = await this.usuarioRepository.findOne({
+      where: { telefone: dadosUsuario.telefone },
+    });
+
+    if (telefoneExistente) {
+      throw new ConflictException('Este telefone já está cadastrado.');
+    }
+
     const usuario = new Usuario();
 
     usuario.id = uuid();
-    usuario.nome = dadosUsuario.nome;
-    usuario.email = dadosUsuario.email;
+    usuario.nome = dadosUsuario.nome.trim();
+    usuario.email = email;
     usuario.criarSenha(dadosUsuario.senha);
-    usuario.confirmarSenha = dadosUsuario.confirmarSenha;
     usuario.cpf = dadosUsuario.cpf;
     usuario.dataNascimento = new Date(dadosUsuario.dataNascimento);
     usuario.telefone = dadosUsuario.telefone;
-    usuario.isUsuario = dadosUsuario.isUsuario;
+    usuario.isUsuario = true;
     usuario.dataCriacao = new Date();
 
     try {
       await this.usuarioRepository.save(usuario);
-
-      return {
-        data: usuario.id,
-        message: 'Usuário criado com sucesso',
-      };
+      return usuario.id;
     } catch (error) {
-      throw new InternalServerErrorException('Erro ao inserir usuário');
+      const erroBanco = error as { code?: string };
+
+      if (erroBanco.code === 'ER_DUP_ENTRY') {
+        throw new ConflictException('Já existe um cadastro com esses dados.');
+      }
+
+      throw new InternalServerErrorException('Erro ao inserir usuário.');
     }
   }
 

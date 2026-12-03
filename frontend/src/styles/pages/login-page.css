@@ -1,0 +1,100 @@
+.container-login {
+  display: flex;
+  flex-direction: column;
+  justify-items: center;
+  align-items: center;
+  gap: 20px;
+  margin: auto;
+  margin-top: 120px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  background-color: var(--primary-foreground);
+  width: 400px;
+  border-radius: 24px;
+  box-shadow: 0 0 10px 1px rgba(0, 0, 0, 0.2);
+}
+
+.menu-toggle-container {
+  display: flex;
+  flex-direction: row;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  width: 90%;
+}
+
+.login-button1,
+.signup-button1 {
+  height: 35px;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  opacity: 100%;
+  flex: 1;
+
+  &:hover {
+    opacity: 90%;
+    cursor: pointer;
+  }
+}
+
+.login-button1 {
+  background-color: var(--primary);
+  color: var(--popover);
+  font-weight: 600;
+  font-size: large;
+}
+
+.signup-button1 {
+  background-color: #fff;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: medium;
+
+  &:hover {
+    background-color: var(--background);
+  }
+}
+
+.form-container-login {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 90%;
+  gap: 10px;
+}
+
+.input-element-login {
+  height: 40px;
+  background-color: var(--background);
+  border-radius: 18px;
+  border: 2px solid var(--border);
+  width: 100%;
+  padding-left: 5%;
+  padding-right: 5%;
+}
+
+.singin-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 50px;
+}
+
+.singin-button {
+  background-color: var(--primary);
+  color: var(--popover);
+  height: 50px;
+  width: 100%;
+  border: 2px solid var(--border);
+  font-weight: 600;
+  font-size: large;
+  border-radius: 18px;
+  opacity: 100%;
+}
+.singin-button:hover {
+  opacity: 90%;
+  cursor: pointer;
+}

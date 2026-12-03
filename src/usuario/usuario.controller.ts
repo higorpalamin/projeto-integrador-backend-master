@@ -17,19 +17,13 @@ export class UsuarioController {
   constructor(private readonly usuarioService: usuarioService) {}
 
   @Post('/cadastro')
-  async cadastroUsuario(@Body() dadosUsuario: criaUsuarioDTO): Promise<any> {
-    let retorno = await this.usuarioService.cadastrarUsuario(dadosUsuario);
-    if (retorno) {
-      return {
-        message: 'Cadastro efetuado com sucesso!',
-        id: retorno,
-      };
-    } else {
-      return {
-        message: 'Cadastro não efetuado',
-        id: null,
-      };
-    }
+  async cadastroUsuario(@Body() dadosUsuario: criaUsuarioDTO) {
+    const id = await this.usuarioService.cadastrarUsuario(dadosUsuario);
+
+    return {
+      message: 'Cadastro efetuado com sucesso!',
+      id,
+    };
   }
 
   @Post('/login')

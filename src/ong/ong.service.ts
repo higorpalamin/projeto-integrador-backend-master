@@ -12,28 +12,69 @@ import { Ong } from './ong.entity.js';
 import { criaOngDTO } from './dto/criaOng.dto.js';
 import { alteraOngDTO } from './dto/alteraOng.dto.js';
 import { alteraSenhaOngDTO } from './dto/alteraSenhaOng.dto.js';
+import { Usuario } from '../usuario/usuario.entity.js';
 
 @Injectable()
 export class ongService {
   constructor(
     @Inject('ONG_REPOSITORY')
     private ongRepository: Repository<Ong>,
+
+    @Inject('USUARIO_REPOSITORY')
+    private usuarioRepository: Repository<Usuario>,
   ) {}
 
   // Cadastrar ONG
   async cadastrarOng(dadosOng: criaOngDTO) {
+    const email = dadosOng.email.trim().toLowerCase();
+
+    // Verifica se o e-mail já está cadastrado em uma ONG
     const ongExistente = await this.ongRepository.findOne({
-      where: [{ email: dadosOng.email }, { cnpj: dadosOng.cnpj }],
+      where: [{ email }, { cnpj: dadosOng.cnpj }],
     });
 
     if (ongExistente) {
-      if (ongExistente.email === dadosOng.email) {
-        throw new ConflictException('Este e-mail já está cadastrado.');
-      }
-
       if (ongExistente.cnpj === dadosOng.cnpj) {
         throw new ConflictException('Este CNPJ já está cadastrado.');
       }
+
+      if (ongExistente.email === email) {
+        throw new ConflictException('Este e-mail já está cadastrado.');
+      }
+    }
+
+    // Verifica se o e-mail já está cadastrado em um usuário
+    const usuarioExistente = await this.usuarioRepository.findOne({
+      where: { email },
+    });
+
+    if (usuarioExistente) {
+      throw new ConflictException('Este e-mail já está cadastrado.');
+    }
+
+    // Verifica se a razão social já está cadastrada
+    const razaoSocialExistente = await this.ongRepository.findOne({
+      where: { razaoSocial: dadosOng.razaoSocial },
+    });
+
+    if (razaoSocialExistente) {
+      throw new ConflictException('Esta razão social já está cadastrada.');
+    }
+
+    // Verifica se o telefone já está cadastrado
+    if (dadosOng.telefone) {
+      const telefoneExistente = await this.ongRepository.findOne({
+        where: { telefone: dadosOng.telefone },
+      });
+
+      if (telefoneExistente) {
+        throw new ConflictException('Este telefone já está cadastrado.');
+      }
+    }
+
+    // Verifica se as senhas são iguais
+    if (dadosOng.senha !== dadosOng.confirmarSenha) {
+      throw new BadRequestException('As senhas não coincidem.');
     }
 
     const ong = new Ong();
@@ -42,7 +83,7 @@ export class ongService {
     ong.nome = dadosOng.nome;
     ong.razaoSocial = dadosOng.razaoSocial;
     ong.cnpj = dadosOng.cnpj;
-    ong.email = dadosOng.email;
+    ong.email = email;
     ong.criarSenha(dadosOng.senha);
     ong.telefone = dadosOng.telefone ?? '';
     ong.cidade = dadosOng.cidade ?? '';
@@ -52,7 +93,7 @@ export class ongService {
 
     const ongSalva = await this.ongRepository.save(ong);
 
-    return this.removerSenha(ongSalva);
+    return ong.id;
   }
 
   // Listar todas as ONGs

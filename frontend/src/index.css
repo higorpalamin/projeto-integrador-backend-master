@@ -1,0 +1,63 @@
+:root {
+  --font-size: 16px;
+  --background: #f7f4ef;
+  --foreground: #1e2a2a;
+  --card: #ffffff;
+  --card-foreground: #1e2a2a;
+  --popover: #ffffff;
+  --popover-foreground: #1e2a2a;
+  --primary: #2a9d8f;
+  --primary-foreground: #ffffff;
+  --secondary: #ede8df;
+  --secondary-foreground: #b04020;
+  --muted: #ede8df;
+  --muted-foreground: #6b7b7a;
+  --accent: #e76f51;
+  --purple: #7418a9;
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: rgba(42, 157, 143, 0.14);
+  --input: transparent;
+  --input-background: #ede8df;
+  --switch-background: #b8c8c7;
+  --font-weight-medium: 600;
+  --font-weight-normal: 400;
+  --ring: #2a9d8f;
+  --chart-1: #2a9d8f;
+  --chart-2: #e76f51;
+  --chart-3: #264653;
+  --chart-4: #e9c46a;
+  --chart-5: #f4a261;
+  --radius: 1rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1e2a2a;
+  --sidebar-primary: #2a9d8f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f7f4ef;
+  --sidebar-accent-foreground: #1e2a2a;
+  --sidebar-border: rgba(42, 157, 143, 0.14);
+  --sidebar-ring: #2a9d8f;
+  font-family: "Nunito", system-ui, sans-serif;
+  --transicao: background-color 0.3s ease;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: var(--font-size);
+  background-color: var(--muted);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.transicao {
+  transition: background-color 0.3s ease;
+}

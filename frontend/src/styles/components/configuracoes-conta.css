@@ -1,0 +1,220 @@
+
+.settings-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 30px;
+}
+
+.settings-header {
+  margin-bottom: 30px;
+}
+
+.settings-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #579b69;
+}
+
+.settings-header h1 {
+  margin: 8px 0;
+  font-size: 28px;
+  color: #26352b;
+}
+
+.settings-header p {
+  color: #777;
+  font-size: 14px;
+}
+
+.settings-card {
+  background: #fff;
+  border: 1px solid #e8ece9;
+  border-radius: 14px;
+  padding: 25px;
+  margin-bottom: 20px;
+}
+
+.settings-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 25px;
+}
+
+.settings-icon {
+  width: 43px;
+  height: 43px;
+  border-radius: 10px;
+  background: #edf6ef;
+  color: #579b69;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.settings-card-header h2 {
+  font-size: 17px;
+  color: #26352b;
+  margin: 0 0 5px;
+}
+
+.settings-card-header p {
+  font-size: 13px;
+  color: #888;
+  margin: 0;
+}
+
+.settings-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+}
+
+.settings-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  color: #333;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.settings-field input:focus {
+  border-color: #579b69;
+  box-shadow: 0 0 0 3px rgba(87, 155, 105, 0.12);
+}
+
+.settings-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 17px 0;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+}
+
+.settings-option:last-child {
+  border-bottom: none;
+}
+
+.settings-option strong {
+  font-size: 14px;
+  color: #333;
+}
+
+.settings-option p {
+  font-size: 13px;
+  color: #888;
+  margin: 5px 0 0;
+}
+
+.settings-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: #579b69;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.settings-actions button {
+  min-height: 43px;
+  padding: 0 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.settings-cancel-button {
+  background: #fff;
+  border: 1px solid #ddd;
+  color: #555;
+}
+
+.settings-cancel-button:hover {
+  background: #f5f5f5;
+}
+
+.settings-save-button {
+  background: #579b69;
+  border: 1px solid #579b69;
+  color: #fff;
+}
+
+.settings-save-button:hover {
+  background: #478658;
+}
+
+.settings-message {
+  padding: 13px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-top: 15px;
+}
+
+.settings-message.error {
+  background: #fff0f0;
+  color: #c0392b;
+  border: 1px solid #f2cccc;
+}
+
+.settings-message.success {
+  background: #edf7ef;
+  color: #347448;
+  border: 1px solid #cce7d2;
+}
+
+@media (max-width: 650px) {
+  .settings-page {
+    padding: 20px 15px;
+  }
+
+  .settings-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-card {
+    padding: 18px;
+  }
+
+  .settings-actions {
+    flex-direction: column-reverse;
+  }
+
+  .settings-actions button {
+    width: 100%;
+  }
+}

@@ -34,24 +34,24 @@ export class criaOngDTO {
   @IsNotEmpty()
   @MaxLength(255)
   senha: string;
-  
+
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
   confirmarSenha: string;
 
-  @IsOptional()
+  @IsNotEmpty()
   @IsString()
-  @MaxLength(255)
+  @MaxLength(15)
   telefone: string;
 
-  @IsOptional()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(255)
   cidade: string;
 
-  @IsOptional()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(255)
   endereco: string;
 }

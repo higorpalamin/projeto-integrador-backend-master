@@ -19,8 +19,13 @@ export class ongController {
 
   // Cadastrar ONG
   @Post('/cadastro')
-  cadastrarOng(@Body() dadosOng: criaOngDTO) {
-    return this.ongService.cadastrarOng(dadosOng);
+  async cadastrarOng(@Body() dadosOng: criaOngDTO) {
+    const id = await this.ongService.cadastrarOng(dadosOng);
+
+    return {
+      message: 'Cadastro efetuado com sucesso!',
+      id,
+    };
   }
 
   // Login da ONG

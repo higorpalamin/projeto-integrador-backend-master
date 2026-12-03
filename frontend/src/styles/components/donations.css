@@ -1,0 +1,122 @@
+.donations-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+  background-color: #fff;
+  width: 90%;
+  padding: 20px;
+  border-radius: 18px;
+  box-shadow: 0 0 10px 1px rgba(0, 0, 0, 0.2);
+}
+
+.title {
+  color: var(--accent);
+  font-size: xx-large;
+  font-weight: bolder;
+}
+
+.sub-title {
+  color: #000;
+  font-size: xx-large;
+  font-weight: bolder;
+}
+
+.info {
+  color: var(--muted-foreground);
+}
+
+.container-qrcode {
+  width: 80%;
+  height: min-content;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 50px;
+  padding: 50px;
+
+  .card-qrcode {
+    width: 40%;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 24px;
+    border: 1px solid var(--border);
+
+    .pix {
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .qrcode {
+      margin: auto;
+      width: 200px;
+      height: 200px;
+      background-color: lightgray;
+      border-radius: 18px;
+    }
+
+    .escanear {
+      margin-top: 20px;
+      text-align: center;
+      font-size: small;
+      color: var(--muted-foreground);
+    }
+
+    .label {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      text-align: center;
+      font-size: large;
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 12px;
+      background-color: var(--input-background);
+
+      .button-copiar {
+        border: none;
+        background-color: transparent;
+        color: var(--primary);
+        font-weight: bold;
+
+        &:hover {
+          cursor: pointer;
+        }
+      }
+    }
+  }
+}
+
+.container-impacto {
+  background-color: #fff;
+  width: 80%;
+  height: min-content;
+  padding: 20px 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  box-shadow: 0 0 10px 1px rgba(0, 0, 0, 0.2);
+
+
+  .title-impacto {
+    color: #000;
+    font-size: x-large;
+    font-weight: bolder;
+  }
+}
