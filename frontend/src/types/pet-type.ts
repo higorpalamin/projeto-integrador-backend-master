@@ -1,22 +1,20 @@
-export type PorteType = "Pequeno" | "Médio" | "Grande";
+export type PorteType = 'Pequeno' | 'Médio' | 'Grande';
 
-export type EspecieFiltro = "Todos" | "Canina" | "Felina";
+export type EspecieFiltro = 'Todos' | 'Canina' | 'Felina';
 
 export interface Pet {
   id: string;
   title: string;
-  especie: "Canina" | "Felina";
+  especie: string;
   raca: string;
-  sexo: "Macho" | "Fêmea";
+  sexo: string;
   idade: string;
   isVacinado: boolean;
   isCastrado: boolean;
-  isVermifugado: boolean;
   porte: PorteType;
   cidade: string;
-  estado: string;
   responsavel: string;
-  idOng: number;
+  idOng: string;
   desc: string;
   image: string;
 }

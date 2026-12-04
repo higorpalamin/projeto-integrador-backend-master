@@ -1,8 +1,9 @@
-import { MapPin, User } from "lucide-react";
-import "../styles/components/pet-card.css";
-import { useNavigate } from "react-router-dom";
-import type { EspecieFiltro, Pet } from "../types/pet-type";
-import { petsService } from "../services/api";
+import { useEffect, useState } from 'react';
+import { MapPin, User } from 'lucide-react';
+import '../styles/components/pet-card.css';
+import { useNavigate } from 'react-router-dom';
+import type { EspecieFiltro, Pet } from '../types/pet-type';
+import { petsService } from '../services/api';
 
 interface PetCardProps {
   termo?: string;
@@ -12,14 +13,46 @@ interface PetCardProps {
 }
 
 function PetCard({
-  termo = "",
-  regiao = "",
-  especie = "Todos",
+  termo = '',
+  regiao = '',
+  especie = 'Todos',
   limite = 6,
 }: PetCardProps) {
   const navigate = useNavigate();
 
-  const petsFiltrados = petsService.filtrar({ termo, regiao, especie });
+  const [pets, setPets] = useState<Pet[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
+
+  useEffect(() => {
+    async function carregarPets() {
+      try {
+        setCarregando(true);
+        setErro('');
+
+        const dados = await petsService.listar();
+
+        setPets(dados);
+      } catch (error) {
+        setErro(
+          error instanceof Error
+            ? error.message
+            : 'Não foi possível carregar os animais.',
+        );
+      } finally {
+        setCarregando(false);
+      }
+    }
+
+    carregarPets();
+  }, []);
+
+  const petsFiltrados = petsService.filtrar(pets, {
+    termo,
+    regiao,
+    especie,
+  });
+
   const petsVisiveis = Number.isFinite(limite)
     ? petsFiltrados.slice(0, limite)
     : petsFiltrados;
@@ -28,14 +61,30 @@ function PetCard({
     navigate(`/pet/${pet.id}`);
   }
 
+  if (carregando) {
+    return (
+      <div className="container-petcard">
+        <p className="paragrafo">Carregando animais disponíveis...</p>
+      </div>
+    );
+  }
+
+  if (erro) {
+    return (
+      <div className="container-petcard">
+        <p className="paragrafo">{erro}</p>
+      </div>
+    );
+  }
+
   return (
     <>
       <div>
         <p className="paragrafo">
-          {petsFiltrados.length}{" "}
+          {petsFiltrados.length}{' '}
           {petsFiltrados.length === 1
-            ? "animal disponível para adoção."
-            : "animais estão disponíveis para adoção."}
+            ? 'animal disponível para adoção.'
+            : 'animais estão disponíveis para adoção.'}
         </p>
       </div>
 
@@ -68,11 +117,11 @@ function PetCard({
               {/* segunda linha */}
               <div className="container-third">
                 <div className="badge">
-                  {pet.isVacinado ? "Vacinado" : "Não Vacinado"}
+                  {pet.isVacinado ? 'Vacinado' : 'Não Vacinado'}
                 </div>
 
                 <div className="badge">
-                  {pet.isCastrado ? "Castrado" : "Não Castrado"}
+                  {pet.isCastrado ? 'Castrado' : 'Não Castrado'}
                 </div>
 
                 <div className="badge">Porte: {pet.porte}</div>
@@ -108,7 +157,7 @@ function PetCard({
             <button
               type="button"
               className="button-ver-mais"
-              onClick={() => navigate("/allpets")}
+              onClick={() => navigate('/allpets')}
             >
               Ver todos
             </button>

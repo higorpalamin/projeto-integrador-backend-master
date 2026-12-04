@@ -1,0 +1,195 @@
+.all-pets-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 90vw;
+  margin: 50px auto;
+}
+
+/* Cabeçalho */
+
+.all-pets-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 80%;
+  min-height: 300px;
+  padding: 30px 40px;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #315b43, #547b5b);
+  box-shadow: 0 0 10px 1px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+  color: #fff;
+}
+
+.all-pets-hero-content {
+  width: 100%;
+}
+
+.all-pets-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.all-pets-back:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.all-pets-hero-text {
+  margin-top: 25px;
+}
+
+.all-pets-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #dcebd8;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.all-pets-hero-text h1 {
+  margin: 15px 0;
+  font-size: 36px;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.all-pets-hero-text h1 span {
+  color: #dcebd8;
+}
+
+.all-pets-hero-text p {
+  max-width: 650px;
+  margin: 0;
+  color: #edf3eb;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.all-pets-hero-decoration {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  margin-top: 20px;
+  padding: 10px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+}
+
+/* Conteúdo */
+
+.all-pets-content {
+  width: 80%;
+  margin-top: 40px;
+}
+
+.all-pets-section-heading {
+  margin-bottom: 25px;
+}
+
+.all-pets-subtitle {
+  color: #547b5b;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.all-pets-section-heading h2 {
+  margin: 10px 0;
+  color: #315b43;
+  font-size: 28px;
+}
+
+.all-pets-section-heading p {
+  margin: 0;
+  color: #777;
+  font-size: 15px;
+}
+
+/* Pesquisa */
+
+.all-pets-search {
+  width: 100%;
+  margin-bottom: 25px;
+  padding: 20px;
+  border: 1px solid #e5e9e3;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+}
+
+.all-pets-search-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 15px;
+  color: #315b43;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.all-pets-results {
+  width: 100%;
+}
+
+/* Responsividade */
+
+@media (max-width: 768px) {
+  .all-pets-page {
+    width: 94vw;
+    margin: 30px auto;
+  }
+
+  .all-pets-hero,
+  .all-pets-content {
+    width: 95%;
+  }
+
+  .all-pets-hero {
+    padding: 25px;
+  }
+
+  .all-pets-hero-text h1 {
+    font-size: 28px;
+  }
+
+  .all-pets-section-heading h2 {
+    font-size: 23px;
+  }
+}
+
+@media (max-width: 480px) {
+  .all-pets-hero {
+    padding: 20px;
+  }
+
+  .all-pets-hero-text h1 {
+    font-size: 24px;
+  }
+
+  .all-pets-hero-text p {
+    font-size: 14px;
+  }
+
+  .all-pets-hero-decoration {
+    font-size: 12px;
+  }
+
+  .all-pets-search {
+    padding: 15px;
+  }
+}

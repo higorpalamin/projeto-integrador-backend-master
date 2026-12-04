@@ -1,22 +1,23 @@
-import { useContext, useState } from "react";
-import "../styles/components/form-adocao.css";
-import { UsuarioLogadoContext } from "../contexts/authContext";
-import { useNavigate } from "react-router-dom";
-import type { Pet } from "../types/pet-type";
-import { adocoesService } from "../services/api";
+import { useContext, useState } from 'react';
+import '../styles/components/form-adocao.css';
+import { UsuarioLogadoContext } from '../contexts/authContext';
+import { useLocation, useNavigate } from 'react-router-dom';
+import type { Pet } from '../types/pet-type';
+import { adocoesService } from '../services/api';
 
 function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
-  const [erroNoLogin, setErroNoLogin] = useState("");
+  const [erroNoLogin, setErroNoLogin] = useState('');
   const [enviado, setEnviado] = useState(false);
   const context = useContext(UsuarioLogadoContext);
+  const location = useLocation();
   const navigate = useNavigate();
 
   const [respostas, setRespostas] = useState({
-    espacoAdequado: "",
-    passeiosDiarios: "",
-    filhosMenores: "",
-    condicoesVeterinarias: "",
-    justificativa: "",
+    espacoAdequado: '',
+    passeiosDiarios: '',
+    filhosMenores: '',
+    condicoesVeterinarias: '',
+    justificativa: '',
   });
 
   function atualizarResposta(campo: string, valor: string) {
@@ -24,38 +25,43 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
       ...anterior,
       [campo]: valor,
     }));
-    setErroNoLogin("");
+    setErroNoLogin('');
   }
 
   async function enviarSolicitacao(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (Object.values(respostas).some((resposta) => resposta.trim() === "")) {
-      setErroNoLogin("Preencha todas as perguntas antes de continuar.");
+    if (Object.values(respostas).some((resposta) => resposta.trim() === '')) {
+      setErroNoLogin('Preencha todas as perguntas antes de continuar.');
       return;
     }
 
-    if (!context?.id) {
-      setErroNoLogin("Não foi possível identificar o usuário.");
+    if (!context?.id || !context?.token) {
+      setErroNoLogin('Sessão inválida. Faça login novamente.');
       return;
     }
 
-    await adocoesService.criarSolicitacao({
-      usuarioId: context.id,
-      animalId: pet.id,
-      ongId: pet.idOng,
-      animalNome: pet.title,
-      especie: pet.especie,
-      ongNome: pet.responsavel,
-      espacoAdequado: respostas.espacoAdequado === "true",
-      passeiosDiarios: respostas.passeiosDiarios === "true",
-      filhosMenores: respostas.filhosMenores === "true",
-      condicoesVeterinarias: respostas.condicoesVeterinarias === "true",
-      justificativa: respostas.justificativa.trim(),
-      dataSolicitacao: new Date().toISOString(),
-    });
+    try {
+      await adocoesService.criarSolicitacao(
+        {
+          idPet: pet.id,
+          espacoAdequado: respostas.espacoAdequado === 'true',
+          passeiosDiarios: respostas.passeiosDiarios === 'true',
+          filhosMenores: respostas.filhosMenores === 'true',
+          condicoesVeterinarias: respostas.condicoesVeterinarias === 'true',
+          justificativa: respostas.justificativa.trim(),
+        },
+        context.token,
+      );
 
-    setEnviado(true);
+      setEnviado(true);
+    } catch (error) {
+      setErroNoLogin(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível enviar a solicitação.',
+      );
+    }
   }
 
   if (!context?.name) {
@@ -72,12 +78,22 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
 
           <hr />
 
-          <div className="box-card-body" style={{ gap: "12px", padding: "16px 0" }}>
+          <div
+            className="box-card-body"
+            style={{ gap: '12px', padding: '16px 0' }}
+          >
             <p>Realize o login para solicitar uma adoção.</p>
             <button
               type="button"
               className="btn-enviar"
-              onClick={() => navigate("/login")}
+              onClick={() =>
+                navigate('/login', {
+                  state: {
+                    from: location.pathname,
+                    continuarAdocao: true,
+                  },
+                })
+              }
             >
               Fazer Login
             </button>
@@ -98,7 +114,10 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
             </button>
           </div>
           <hr />
-          <div className="box-card-body" style={{ gap: "12px", padding: "16px 0" }}>
+          <div
+            className="box-card-body"
+            style={{ gap: '12px', padding: '16px 0' }}
+          >
             <p>
               Sua solicitação de adoção para <strong>{pet.title}</strong> foi
               registrada e já pode ser acompanhada no seu painel.
@@ -126,12 +145,12 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
         <hr />
         <div className="box-card-body">
           <div className="identificacao-pet">
-            <strong>{pet.title}</strong> • {pet.especie} ({pet.raca}) — Porte{" "}
+            <strong>{pet.title}</strong> • {pet.especie} ({pet.raca}) — Porte{' '}
             {pet.porte} • {pet.cidade}
           </div>
           <div className="container-perguntas">
             <p>
-              1. Você tem espaço e rotina adequados para um animal de porte{" "}
+              1. Você tem espaço e rotina adequados para um animal de porte{' '}
               {pet.porte.toLowerCase()}?
             </p>
             <div className="container-radios">
@@ -143,7 +162,7 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
                   value="true"
                   className="input-radio"
                   onChange={(e) =>
-                    atualizarResposta("espacoAdequado", e.target.value)
+                    atualizarResposta('espacoAdequado', e.target.value)
                   }
                 />
                 <label htmlFor="opcao1.1">Sim</label>
@@ -157,7 +176,7 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
                   value="false"
                   className="input-radio"
                   onChange={(e) =>
-                    atualizarResposta("espacoAdequado", e.target.value)
+                    atualizarResposta('espacoAdequado', e.target.value)
                   }
                 />
                 <label htmlFor="opcao2.1">Não</label>
@@ -177,7 +196,7 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
                   value="true"
                   className="input-radio"
                   onChange={(e) =>
-                    atualizarResposta("passeiosDiarios", e.target.value)
+                    atualizarResposta('passeiosDiarios', e.target.value)
                   }
                 />
                 <label htmlFor="opcao1.2">Sim</label>
@@ -191,7 +210,7 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
                   value="false"
                   className="input-radio"
                   onChange={(e) =>
-                    atualizarResposta("passeiosDiarios", e.target.value)
+                    atualizarResposta('passeiosDiarios', e.target.value)
                   }
                 />
                 <label htmlFor="opcao2.2">Não</label>
@@ -209,7 +228,7 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
                   value="true"
                   className="input-radio"
                   onChange={(e) =>
-                    atualizarResposta("filhosMenores", e.target.value)
+                    atualizarResposta('filhosMenores', e.target.value)
                   }
                 />
                 <label htmlFor="opcao1.3">Sim</label>
@@ -223,7 +242,7 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
                   value="false"
                   className="input-radio"
                   onChange={(e) =>
-                    atualizarResposta("filhosMenores", e.target.value)
+                    atualizarResposta('filhosMenores', e.target.value)
                   }
                 />
                 <label htmlFor="opcao2.3">Não</label>
@@ -244,7 +263,7 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
                   value="true"
                   className="input-radio"
                   onChange={(e) =>
-                    atualizarResposta("condicoesVeterinarias", e.target.value)
+                    atualizarResposta('condicoesVeterinarias', e.target.value)
                   }
                 />
                 <label htmlFor="opcao1.4">Sim</label>
@@ -258,7 +277,7 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
                   value="false"
                   className="input-radio"
                   onChange={(e) =>
-                    atualizarResposta("condicoesVeterinarias", e.target.value)
+                    atualizarResposta('condicoesVeterinarias', e.target.value)
                   }
                 />
                 <label htmlFor="opcao2.4">Não</label>
@@ -277,7 +296,7 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
               maxLength={500}
               value={respostas.justificativa}
               onChange={(e) =>
-                atualizarResposta("justificativa", e.target.value)
+                atualizarResposta('justificativa', e.target.value)
               }
             />
           </div>

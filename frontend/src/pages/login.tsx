@@ -1,11 +1,12 @@
 import '../styles/pages/login-page.css';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useContext, useState, type FormEvent } from 'react';
 import { UsuarioLogadoContext } from '../contexts/authContext';
 import { authService } from '../services/api';
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -37,7 +38,14 @@ function Login() {
         token: resultado.access_token,
       });
 
-      navigate('/');
+      const destino = location.state?.from || '/';
+
+      navigate(destino, {
+        replace: true,
+        state: {
+          abrirFormularioAdocao: location.state?.continuarAdocao ?? false,
+        },
+      });
     } catch (erro) {
       setError(
         erro instanceof Error ? erro.message : 'E-mail ou senha inválidos.',

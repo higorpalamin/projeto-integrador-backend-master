@@ -18,7 +18,6 @@ function Home() {
           alt="Cão e gato juntos"
           className="banner-img"
         />
-        <div></div>
       </div>
 
       <div className="search">

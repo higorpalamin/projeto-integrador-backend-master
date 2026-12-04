@@ -5,7 +5,9 @@ import {
   IsUrl,
   MaxLength,
   IsOptional,
+  IsEnum,
 } from 'class-validator';
+import { EspeciePet } from '../pet.entity.js';
 
 export class alterarPetDTO {
   @IsString()
@@ -13,10 +15,11 @@ export class alterarPetDTO {
   @MaxLength(255)
   nome: string;
 
-  @IsString()
   @IsOptional()
-  @MaxLength(255)
-  especie: string;
+  @IsEnum(EspeciePet, {
+    message: 'A espécie deve ser Canina ou Felina.',
+  })
+  especie: EspeciePet;
 
   @IsString()
   @IsOptional()

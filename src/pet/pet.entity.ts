@@ -16,6 +16,11 @@ export enum StatusPet {
   ADOTADO = 'ADOTADO',
 }
 
+export enum EspeciePet {
+  CANINA = 'Canina',
+  FELINA = 'Felina',
+}
+
 @Entity('pet')
 export class Pet {
   @PrimaryColumn()
@@ -24,8 +29,12 @@ export class Pet {
   @Column({ length: 255, nullable: false })
   nome: string;
 
-  @Column({ length: 255, nullable: false })
-  especie: string;
+  @Column({
+    type: 'enum',
+    enum: EspeciePet,
+    nullable: false,
+  })
+  especie: EspeciePet;
 
   @Column({ length: 255, nullable: false })
   raca: string;
