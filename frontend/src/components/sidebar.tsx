@@ -28,7 +28,6 @@ const menusPorRole = {
   ],
 
   ONG: [
-    { label: "Painel Dashboard", icon: LayoutDashboard },
     { label: "Meus animais", icon: PawPrint },
     { label: "Solicitações", icon: ClipboardList },
     { label: "Adoções", icon: Heart },
@@ -36,10 +35,9 @@ const menusPorRole = {
   ],
 
   USUARIO: [
-    { label: "Painel Dashboard", icon: LayoutDashboard },
+    { label: "Encontrar animais", icon: Search },
     { label: "Minhas adoções", icon: ClipboardList },
     { label: "Configurações", icon: Settings },
-    { label: "Encontrar animais", icon: Search },
   ],
 };
 

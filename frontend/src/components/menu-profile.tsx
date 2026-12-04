@@ -10,6 +10,7 @@ import {
   PawPrint,
   Building2,
   UsersRound,
+  ClipboardList,
 } from "lucide-react";
 
 import "../styles/components/menu-profile.css";
@@ -35,7 +36,7 @@ function MenuProfile({ nome = "", email = "", foto = "" }: MenuProfileProps) {
       titulo: "Painel Dashboard",
       icone: UserRound,
       dashboardItem: "Painel Dashboard",
-      roles: ["ADM", "USUARIO", "ONG"],
+      roles: ["ADM"],
     },
     {
       titulo: "Minhas Adoções",
@@ -47,6 +48,18 @@ function MenuProfile({ nome = "", email = "", foto = "" }: MenuProfileProps) {
       titulo: "Meus Animais",
       icone: PawPrint,
       dashboardItem: "Meus animais",
+      roles: ["ONG"],
+    },
+    {
+      titulo: "Solicitações",
+      icone: ClipboardList,
+      dashboardItem: "Solicitações",
+      roles: ["ONG"],
+    },
+    {
+      titulo: "Adoções",
+      icone: Heart,
+      dashboardItem: "Adoções",
       roles: ["ONG"],
     },
     {

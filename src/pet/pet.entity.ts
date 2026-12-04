@@ -16,6 +16,11 @@ export enum StatusPet {
   ADOTADO = 'ADOTADO',
 }
 
+export enum SexoPet {
+  MACHO = 'Macho',
+  FEMEA = 'Fêmea',
+}
+
 export enum EspeciePet {
   CANINA = 'Canina',
   FELINA = 'Felina',
@@ -39,8 +44,12 @@ export class Pet {
   @Column({ length: 255, nullable: false })
   raca: string;
 
-  @Column({ length: 255, nullable: false })
-  sexo: string;
+  @Column({
+    type: 'enum',
+    enum: SexoPet,
+    nullable: false,
+  })
+  sexo: SexoPet;
 
   @Column({ length: 255, nullable: false })
   idade: string;

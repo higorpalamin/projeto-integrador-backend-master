@@ -7,7 +7,7 @@ import {
   IsOptional,
   IsEnum,
 } from 'class-validator';
-import { EspeciePet } from '../pet.entity.js';
+import { EspeciePet, SexoPet } from '../pet.entity.js';
 
 export class alterarPetDTO {
   @IsString()
@@ -26,10 +26,11 @@ export class alterarPetDTO {
   @MaxLength(255)
   raca: string;
 
-  @IsString()
   @IsOptional()
-  @MaxLength(255)
-  sexo: string;
+  @IsEnum(SexoPet, {
+    message: 'O sexo deve ser Macho ou Fêmea.',
+  })
+  sexo: SexoPet;
 
   @IsString()
   @IsOptional()

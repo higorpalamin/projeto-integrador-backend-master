@@ -239,6 +239,110 @@ export const petsService = {
     };
   },
 
+  async cadastrar(
+    dados: Omit<PetApi, 'id' | 'status' | 'ong'>,
+    token: string,
+  ): Promise<void> {
+    const resposta = await fetch(`${API_URL}/pet`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(dados),
+    });
+
+    const resultado = await resposta.json().catch(() => ({}));
+
+    if (!resposta.ok) {
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(mensagem || 'Não foi possível cadastrar o animal.');
+    }
+  },
+
+  async listarPorOng(idOng: string): Promise<Pet[]> {
+    const resposta = await fetch(`${API_URL}/pet/ong/${idOng}`);
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(
+        mensagem || 'Não foi possível carregar os animais da ONG.',
+      );
+    }
+
+    const pets = resultado as PetApi[];
+
+    return pets.map((pet) => ({
+      id: pet.id,
+      title: pet.nome,
+      especie: pet.especie,
+      raca: pet.raca,
+      sexo: pet.sexo,
+      status: pet.status,
+      idade: pet.idade,
+      isVacinado: pet.isVacinado,
+      isCastrado: pet.isCastrado,
+      porte: pet.porte,
+      cidade: pet.cidade,
+      responsavel: pet.responsavel,
+      idOng: pet.ong?.id ?? idOng,
+      desc: pet.desc,
+      image: pet.image,
+    }));
+  },
+
+  async alterar(
+    id: string,
+    dados: Partial<Omit<PetApi, 'id' | 'status' | 'ong'>>,
+    token: string,
+  ): Promise<void> {
+    const resposta = await fetch(`${API_URL}/pet/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(dados),
+    });
+
+    const resultado = await resposta.json().catch(() => ({}));
+
+    if (!resposta.ok) {
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(mensagem || 'Não foi possível alterar o animal.');
+    }
+  },
+
+  async excluir(id: string, token: string): Promise<void> {
+    const resposta = await fetch(`${API_URL}/pet/${id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const resultado = await resposta.json().catch(() => ({}));
+
+    if (!resposta.ok) {
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(mensagem || 'Não foi possível excluir o animal.');
+    }
+  },
+
   filtrar(pets: Pet[], filtros: FiltrosPet): Pet[] {
     const termo = filtros.termo?.trim().toLowerCase() ?? '';
     const regiao = filtros.regiao?.trim().toLowerCase() ?? '';
@@ -280,6 +384,66 @@ export interface SolicitacaoAdocao {
   justificativa: string;
 }
 
+export interface AdocaoUsuarioApi {
+  id_adocao: string;
+  espacoAdequado: boolean;
+  passeiosDiarios: boolean;
+  filhosMenores: boolean;
+  condicoesVeterinarias: boolean;
+  justificativa: string;
+  dataSolicitacao: string;
+  status: 'PENDENTE' | 'APROVADA' | 'RECUSADA';
+  pet: {
+    id: string;
+    nome: string;
+    especie: string;
+    raca: string;
+    idade: string;
+    desc: string;
+    image: string;
+    status: string;
+  };
+  ong: {
+    id: string;
+    nome: string;
+  };
+}
+
+export interface AdocaoRecebidaApi {
+  id_adocao: string;
+  espacoAdequado: boolean;
+  passeiosDiarios: boolean;
+  filhosMenores: boolean;
+  condicoesVeterinarias: boolean;
+  justificativa: string;
+  dataSolicitacao: string;
+  status: 'PENDENTE' | 'APROVADA' | 'RECUSADA';
+
+  usuario: {
+    id: string;
+    nome: string;
+    email: string;
+    telefone: string;
+  };
+
+  pet: {
+    id: string;
+    nome: string;
+    especie: string;
+    raca: string;
+    sexo: string;
+    idade: string;
+    status: string;
+    image: string;
+    cidade: string;
+  };
+
+  ong: {
+    id: string;
+    nome: string;
+  };
+}
+
 export const adocoesService = {
   async criarSolicitacao(solicitacao: SolicitacaoAdocao, token: string) {
     const resposta = await fetch(`${API_URL}/adocao`, {
@@ -304,5 +468,89 @@ export const adocoesService = {
     }
 
     return resultado;
+  },
+
+  async listarMinhasAdocoes(token: string): Promise<AdocaoUsuarioApi[]> {
+    const resposta = await fetch(`${API_URL}/adocao/minhas`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(
+        mensagem || 'Não foi possível carregar suas solicitações.',
+      );
+    }
+
+    return resultado;
+  },
+
+  async listarRecebidas(token: string): Promise<AdocaoRecebidaApi[]> {
+    const resposta = await fetch(`${API_URL}/adocao/recebidas`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(
+        mensagem || 'Não foi possível carregar as solicitações recebidas.',
+      );
+    }
+
+    return resultado;
+  },
+
+  async aprovar(id: string, token: string): Promise<void> {
+    const resposta = await fetch(`${API_URL}/adocao/${id}/aprovar`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!resposta.ok) {
+      const resultado = await resposta.json();
+
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(mensagem || 'Não foi possível aprovar a adoção.');
+    }
+  },
+
+  async recusar(id: string, token: string): Promise<void> {
+    const resposta = await fetch(`${API_URL}/adocao/${id}/recusar`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!resposta.ok) {
+      const resultado = await resposta.json();
+
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(mensagem || 'Não foi possível recusar a adoção.');
+    }
   },
 };

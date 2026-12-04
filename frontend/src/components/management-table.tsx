@@ -1,7 +1,16 @@
-import type { ReactNode } from "react";
-import { Search, Plus, Eye, Pencil, Trash2, type LucideIcon } from "lucide-react";
+import type { ReactNode } from 'react';
+import {
+  Search,
+  Plus,
+  Eye,
+  Pencil,
+  Trash2,
+  type LucideIcon,
+  X,
+  Check,
+} from 'lucide-react';
 
-import "../styles/pages/gerenciamento-admin.css";
+import '../styles/pages/gerenciamento-admin.css';
 
 export interface ManagementStat {
   label: string;
@@ -35,31 +44,33 @@ interface ManagementTableProps<T extends ManagementRecord> {
   columns: ManagementColumn<T>[];
   data: T[];
   onView: (item: T) => void;
-  onEdit: (item: T) => void;
-  onDelete: (item: T) => void;
+  onEdit?: (item: T) => void;
+  onDelete?: (item: T) => void;
+  onApprove?: (item: T) => void;
+  onReject?: (item: T) => void;
 }
 
-function getStatusVariant(status: string): "active" | "pending" | "inactive" {
+function getStatusVariant(status: string): 'active' | 'pending' | 'inactive' {
   if (
-    status === "Ativo" ||
-    status === "Disponível" ||
-    status === "Aprovada" ||
-    status === "Concluída" ||
-    status === "Adotado"
+    status === 'Ativo' ||
+    status === 'Disponível' ||
+    status === 'Aprovada' ||
+    status === 'Concluída' ||
+    status === 'Adotado'
   ) {
-    return "active";
+    return 'active';
   }
 
   if (
-    status === "Pendente" ||
-    status === "Em andamento" ||
-    status === "Em processo" ||
-    status === "Em análise"
+    status === 'Pendente' ||
+    status === 'Em andamento' ||
+    status === 'Em processo' ||
+    status === 'Em análise'
   ) {
-    return "pending";
+    return 'pending';
   }
 
-  return "inactive";
+  return 'inactive';
 }
 
 export default function ManagementTable<T extends ManagementRecord>({
@@ -79,6 +90,8 @@ export default function ManagementTable<T extends ManagementRecord>({
   onView,
   onEdit,
   onDelete,
+  onApprove,
+  onReject,
 }: ManagementTableProps<T>) {
   const filteredData = data.filter((item) => {
     const matchesSearch = search
@@ -88,7 +101,7 @@ export default function ManagementTable<T extends ManagementRecord>({
       : true;
 
     const matchesFilter =
-      !filter || filter === "Todos" ? true : item.status === filter;
+      !filter || filter === 'Todos' ? true : item.status === filter;
 
     return matchesSearch && matchesFilter;
   });
@@ -154,7 +167,7 @@ export default function ManagementTable<T extends ManagementRecord>({
               <select value={filter} onChange={(e) => onFilter(e.target.value)}>
                 {filterOptions.map((option) => (
                   <option key={option} value={option}>
-                    {option === "Todos" ? "Todos os status" : option}
+                    {option === 'Todos' ? 'Todos os status' : option}
                   </option>
                 ))}
               </select>
@@ -179,7 +192,7 @@ export default function ManagementTable<T extends ManagementRecord>({
                   <tr key={item.id}>
                     {columns.map((column) => (
                       <td key={column.key}>
-                        {column.key === "status" ? (
+                        {column.key === 'status' ? (
                           <span
                             className={`management-status ${getStatusVariant(
                               item.status,
@@ -190,7 +203,7 @@ export default function ManagementTable<T extends ManagementRecord>({
                         ) : column.render ? (
                           column.render(item)
                         ) : (
-                          String(item[column.key] ?? "")
+                          String(item[column.key] ?? '')
                         )}
                       </td>
                     ))}
@@ -206,23 +219,49 @@ export default function ManagementTable<T extends ManagementRecord>({
                           <Eye size={17} />
                         </button>
 
-                        <button
-                          className="management-action-button"
-                          title="Editar"
-                          onClick={() => onEdit(item)}
-                          type="button"
-                        >
-                          <Pencil size={16} />
-                        </button>
+                        {onEdit && (
+                          <button
+                            className="management-action-button"
+                            title="Editar"
+                            onClick={() => onEdit(item)}
+                            type="button"
+                          >
+                            <Pencil size={16} />
+                          </button>
+                        )}
 
-                        <button
-                          className="management-action-button delete"
-                          title="Excluir"
-                          onClick={() => onDelete(item)}
-                          type="button"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+                        {onDelete && (
+                          <button
+                            className="management-action-button delete"
+                            title="Excluir"
+                            onClick={() => onDelete(item)}
+                            type="button"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
+
+                        {onApprove && (
+                          <button
+                            className="management-action-button"
+                            title="Aprovar adoção"
+                            onClick={() => onApprove(item)}
+                            type="button"
+                          >
+                            <Check size={17} />
+                          </button>
+                        )}
+
+                        {onReject && (
+                          <button
+                            className="management-action-button delete"
+                            title="Recusar adoção"
+                            onClick={() => onReject(item)}
+                            type="button"
+                          >
+                            <X size={17} />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

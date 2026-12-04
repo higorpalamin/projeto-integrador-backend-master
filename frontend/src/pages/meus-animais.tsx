@@ -1,142 +1,302 @@
-import { useState } from "react";
-import ManagementTable from "../components/management-table";
+import { useContext, useEffect, useState } from 'react';
+
+import ManagementTable from '../components/management-table';
 import ManagementModal, {
   type ManagementField,
-} from "../components/management-modal";
-import { itemToValues, useManagementModal } from "../hooks/useManagementModal";
+} from '../components/management-modal';
+
+import { itemToValues, useManagementModal } from '../hooks/useManagementModal';
+import { UsuarioLogadoContext } from '../contexts/authContext';
+import { petsService } from '../services/api';
 
 interface AnimalOng {
-  id: number;
+  id: string;
   nome: string;
   especie: string;
+  raca: string;
   idade: string;
   sexo: string;
   status: string;
+  isVacinado: boolean;
+  isCastrado: boolean;
+  porte: string;
+  cidade: string;
+  responsavel: string;
+  desc: string;
+  image: string;
 }
 
-const camposAnimalOng: ManagementField[] = [
-  { key: "nome", label: "Nome do animal", required: true, placeholder: "Ex.: Rex" },
+const camposCadastro: ManagementField[] = [
   {
-    key: "especie",
-    label: "Espécie",
-    type: "select",
-    options: ["Cachorro", "Gato"],
+    key: 'nome',
+    label: 'Nome do animal',
     required: true,
+    placeholder: 'Ex.: Rex',
   },
-  { key: "idade", label: "Idade", required: true, placeholder: "Ex.: 2 anos" },
   {
-    key: "sexo",
-    label: "Sexo",
-    type: "select",
-    options: ["Macho", "Fêmea"],
+    key: 'especie',
+    label: 'Espécie',
+    type: 'select',
+    options: ['Canina', 'Felina'],
     required: true,
   },
   {
-    key: "status",
-    label: "Status",
-    type: "select",
-    options: ["Disponível", "Em processo", "Adotado"],
+    key: 'raca',
+    label: 'Raça',
     required: true,
+    placeholder: 'Ex.: Labrador',
+  },
+  {
+    key: 'sexo',
+    label: 'Sexo',
+    type: 'select',
+    options: ['Macho', 'Fêmea'],
+    required: true,
+  },
+  {
+    key: 'idade',
+    label: 'Idade',
+    required: true,
+    placeholder: 'Ex.: 2 anos',
+  },
+  {
+    key: 'porte',
+    label: 'Porte',
+    required: true,
+    placeholder: 'Ex.: Médio',
+  },
+  {
+    key: 'cidade',
+    label: 'Cidade',
+    required: true,
+    placeholder: 'Ex.: Bauru',
+  },
+  {
+    key: 'responsavel',
+    label: 'Responsável',
+    required: true,
+    placeholder: 'Nome do responsável',
+  },
+  {
+    key: 'isVacinado',
+    label: 'Vacinado?',
+    type: 'select',
+    options: ['Sim', 'Não'],
+    required: true,
+  },
+  {
+    key: 'isCastrado',
+    label: 'Castrado?',
+    type: 'select',
+    options: ['Sim', 'Não'],
+    required: true,
+  },
+  {
+    key: 'desc',
+    label: 'Descrição',
+    required: true,
+    placeholder: 'Conte um pouco sobre o animal',
+  },
+  {
+    key: 'image',
+    label: 'URL da imagem',
+    required: true,
+    placeholder: 'https://exemplo.com/imagem.jpg',
   },
 ];
 
-function MeusAnimais() {
-  const [animais, setAnimais] = useState<AnimalOng[]>([
-    {
-      id: 1,
-      nome: "Rex",
-      especie: "Cachorro",
-      idade: "2 anos",
-      sexo: "Macho",
-      status: "Disponível",
-    },
-    {
-      id: 2,
-      nome: "Mimi",
-      especie: "Gato",
-      idade: "1 ano",
-      sexo: "Fêmea",
-      status: "Disponível",
-    },
-    {
-      id: 3,
-      nome: "Thor",
-      especie: "Cachorro",
-      idade: "3 anos",
-      sexo: "Macho",
-      status: "Em processo",
-    },
-    {
-      id: 4,
-      nome: "Luna",
-      especie: "Gato",
-      idade: "6 meses",
-      sexo: "Fêmea",
-      status: "Adotado",
-    },
-  ]);
+const camposDetalhes: ManagementField[] = [
+  { key: 'nome', label: 'Nome' },
+  { key: 'especie', label: 'Espécie' },
+  { key: 'raca', label: 'Raça' },
+  { key: 'idade', label: 'Idade' },
+  { key: 'sexo', label: 'Sexo' },
+  { key: 'porte', label: 'Porte' },
+  { key: 'cidade', label: 'Cidade' },
+  { key: 'responsavel', label: 'Responsável' },
+  { key: 'isVacinado', label: 'Vacinado' },
+  { key: 'isCastrado', label: 'Castrado' },
+  { key: 'status', label: 'Status' },
+  { key: 'desc', label: 'Descrição' },
+  { key: 'image', label: 'Imagem' },
+];
 
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("Todos");
+function traduzirStatus(status: string) {
+  const statusMap: Record<string, string> = {
+    DISPONIVEL: 'Disponível',
+    EM_PROCESSO: 'Em processo',
+    ADOTADO: 'Adotado',
+  };
+
+  return statusMap[status] ?? status;
+}
+
+function MeusAnimais() {
+  const context = useContext(UsuarioLogadoContext);
+
+  const [animais, setAnimais] = useState<AnimalOng[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
+  const [mensagem, setMensagem] = useState('');
+  const [salvando, setSalvando] = useState(false);
+
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('Todos');
+
   const {
     modalState,
     abrirCriar,
     abrirVisualizar,
+    fecharModal,
     abrirEditar,
     abrirExcluir,
-    fecharModal,
   } = useManagementModal<AnimalOng>();
 
-  function salvarAnimal(values: Record<string, string>) {
-    if (modalState?.mode === "create") {
-      const novoAnimal: AnimalOng = {
-        id: Date.now(),
-        nome: values.nome,
-        especie: values.especie,
-        idade: values.idade,
-        sexo: values.sexo,
-        status: values.status,
-      };
-      setAnimais((prev) => [...prev, novoAnimal]);
-    } else if (modalState?.mode === "edit" && modalState.item) {
-      const idAlvo = modalState.item.id;
-      setAnimais((prev) =>
-        prev.map((item) =>
-          item.id === idAlvo
-            ? {
-                ...item,
-                nome: values.nome,
-                especie: values.especie,
-                idade: values.idade,
-                sexo: values.sexo,
-                status: values.status,
-              }
-            : item,
-        ),
-      );
+  async function carregarAnimais() {
+    if (!context?.id || context.role !== 'ONG') {
+      setErro('Não foi possível identificar a ONG autenticada.');
+      setCarregando(false);
+      return;
     }
-    fecharModal();
+
+    try {
+      setErro('');
+
+      const resultado = await petsService.listarPorOng(context.id);
+
+      const animaisFormatados: AnimalOng[] = resultado.map((pet) => ({
+        id: String(pet.id),
+        nome: pet.title,
+        especie: pet.especie,
+        raca: pet.raca,
+        idade: pet.idade,
+        sexo: pet.sexo,
+        status: traduzirStatus(
+          (pet as typeof pet & { status?: string }).status ?? 'DISPONIVEL',
+        ),
+        isVacinado: pet.isVacinado,
+        isCastrado: pet.isCastrado,
+        porte: String(pet.porte),
+        cidade: pet.cidade,
+        responsavel: pet.responsavel,
+        desc: pet.desc,
+        image: pet.image,
+      }));
+
+      setAnimais(animaisFormatados);
+    } catch (error) {
+      setErro(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível carregar os animais.',
+      );
+    } finally {
+      setCarregando(false);
+    }
   }
 
-  function confirmarExclusao() {
-    if (!modalState?.item) return;
-    const idAlvo = modalState.item.id;
-    setAnimais((prev) => prev.filter((item) => item.id !== idAlvo));
-    fecharModal();
+  useEffect(() => {
+    carregarAnimais();
+  }, [context?.id, context?.role]);
+
+  async function salvarAnimal(values: Record<string, string>) {
+    if (!context?.token) {
+      setErro('Sessão expirada. Faça login novamente.');
+      return;
+    }
+
+    try {
+      setSalvando(true);
+      setErro('');
+      setMensagem('');
+
+      const dados = {
+        nome: values.nome,
+        especie: values.especie,
+        raca: values.raca,
+        sexo: values.sexo,
+        idade: values.idade,
+        isVacinado: values.isVacinado === 'Sim',
+        isCastrado: values.isCastrado === 'Sim',
+        porte: values.porte,
+        cidade: values.cidade,
+        responsavel: values.responsavel,
+        desc: values.desc,
+        image: values.image,
+      };
+
+      if (modalState?.mode === 'create') {
+        await petsService.cadastrar(dados, context.token);
+        setMensagem('Animal cadastrado com sucesso!');
+      } else if (modalState?.mode === 'edit' && modalState.item) {
+        await petsService.alterar(modalState.item.id, dados, context.token);
+
+        setMensagem('Animal alterado com sucesso!');
+      }
+
+      fecharModal();
+      await carregarAnimais();
+    } catch (error) {
+      setErro(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível salvar os dados do animal.',
+      );
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function confirmarExclusao() {
+    if (!modalState?.item || !context?.token) {
+      setErro('Não foi possível identificar o animal ou a sessão.');
+      return;
+    }
+
+    try {
+      setSalvando(true);
+      setErro('');
+      setMensagem('');
+
+      await petsService.excluir(modalState.item.id, context.token);
+
+      fecharModal();
+      setMensagem('Animal excluído com sucesso!');
+
+      await carregarAnimais();
+    } catch (error) {
+      setErro(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível excluir o animal.',
+      );
+    } finally {
+      setSalvando(false);
+    }
   }
 
   const disponiveis = animais.filter(
-    (animal) => animal.status === "Disponível",
+    (animal) => animal.status === 'Disponível',
   ).length;
+
   const emProcesso = animais.filter(
-    (animal) => animal.status === "Em processo",
+    (animal) => animal.status === 'Em processo',
   ).length;
+
   const adotados = animais.filter(
-    (animal) => animal.status === "Adotado",
+    (animal) => animal.status === 'Adotado',
   ).length;
 
   return (
     <>
+      {erro && (
+        <p role="alert" className="management-modal-error">
+          {erro}
+        </p>
+      )}
+
+      {mensagem && <p role="status">{mensagem}</p>}
+
       <ManagementTable
         eyebrow="ONG"
         title="Meus animais"
@@ -144,22 +304,22 @@ function MeusAnimais() {
         buttonLabel="Cadastrar animal"
         onAdd={abrirCriar}
         stats={[
-          { label: "Total de animais", value: animais.length },
-          { label: "Disponíveis", value: disponiveis },
-          { label: "Em processo", value: emProcesso },
-          { label: "Adotados", value: adotados },
+          { label: 'Total de animais', value: animais.length },
+          { label: 'Disponíveis', value: disponiveis },
+          { label: 'Em processo', value: emProcesso },
+          { label: 'Adotados', value: adotados },
         ]}
         search={search}
         onSearch={setSearch}
         filter={filter}
         onFilter={setFilter}
-        filterOptions={["Todos", "Disponível", "Em processo", "Adotado"]}
+        filterOptions={['Todos', 'Disponível', 'Em processo', 'Adotado']}
         columns={[
-          { key: "nome", label: "Animal" },
-          { key: "especie", label: "Espécie" },
-          { key: "idade", label: "Idade" },
-          { key: "sexo", label: "Sexo" },
-          { key: "status", label: "Status" },
+          { key: 'nome', label: 'Animal' },
+          { key: 'especie', label: 'Espécie' },
+          { key: 'idade', label: 'Idade' },
+          { key: 'sexo', label: 'Sexo' },
+          { key: 'status', label: 'Status' },
         ]}
         data={animais}
         onView={abrirVisualizar}
@@ -167,26 +327,38 @@ function MeusAnimais() {
         onDelete={abrirExcluir}
       />
 
+      {carregando && <p>Carregando animais...</p>}
+
       {modalState && (
         <ManagementModal
           mode={modalState.mode}
           title={
-            modalState.mode === "create"
-              ? "Cadastrar animal"
-              : modalState.mode === "edit"
+            modalState.mode === 'create'
+              ? 'Cadastrar animal'
+              : modalState.mode === 'edit'
                 ? `Editar ${modalState.item?.nome}`
-                : modalState.mode === "view"
+                : modalState.mode === 'view'
                   ? `Detalhes de ${modalState.item?.nome}`
-                  : "Confirmar exclusão"
+                  : 'Confirmar exclusão'
           }
-          fields={camposAnimalOng}
-          initialValues={itemToValues(modalState.item)}
-          deleteMessage={`Deseja excluir o animal "${modalState.item?.nome}"?`}
+          fields={modalState.mode === 'view' ? camposDetalhes : camposCadastro}
+          initialValues={
+            modalState.item
+              ? {
+                  ...itemToValues(modalState.item),
+                  isVacinado: modalState.item.isVacinado ? 'Sim' : 'Não',
+                  isCastrado: modalState.item.isCastrado ? 'Sim' : 'Não',
+                }
+              : {}
+          }
+          deleteMessage={`Deseja realmente excluir o animal "${modalState.item?.nome}"?`}
           onClose={fecharModal}
           onSubmit={salvarAnimal}
           onConfirmDelete={confirmarExclusao}
         />
       )}
+
+      {salvando && <p>Salvando cadastro...</p>}
     </>
   );
 }

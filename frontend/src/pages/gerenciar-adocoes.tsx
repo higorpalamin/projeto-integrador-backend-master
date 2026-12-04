@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from 'react';
 import {
   Heart,
   Clock3,
@@ -6,77 +6,144 @@ import {
   XCircle,
   CalendarDays,
   Eye,
-  Ban,
   PawPrint,
-} from "lucide-react";
+} from 'lucide-react';
 
-import "../styles/pages/gerenciar-adocoes.css";
-import { UsuarioLogadoContext } from "../contexts/authContext";
-import { adocoesService, type SolicitacaoLocalItem } from "../services/api";
+import '../styles/pages/gerenciar-adocoes.css';
+import { UsuarioLogadoContext } from '../contexts/authContext';
+import { adocoesService, type AdocaoUsuarioApi } from '../services/api';
 
-type Status = "Todos" | "Em análise" | "Aprovada" | "Recusada";
+type Status = 'Todos' | 'Em análise' | 'Aprovada' | 'Recusada';
+
+interface SolicitacaoUsuario {
+  id: string;
+  animal: string;
+  especie: string;
+  ong: string;
+  data: string;
+  status: Exclude<Status, 'Todos'>;
+  descricao: string;
+  image: string;
+  justificativa: string;
+  espacoAdequado: boolean;
+  passeiosDiarios: boolean;
+  filhosMenores: boolean;
+  condicoesVeterinarias: boolean;
+}
+
+function converterStatus(
+  status: AdocaoUsuarioApi['status'],
+): SolicitacaoUsuario['status'] {
+  const statusMapeado: Record<
+    AdocaoUsuarioApi['status'],
+    SolicitacaoUsuario['status']
+  > = {
+    PENDENTE: 'Em análise',
+    APROVADA: 'Aprovada',
+    RECUSADA: 'Recusada',
+  };
+
+  return statusMapeado[status];
+}
+
+function mapearAdocao(adocao: AdocaoUsuarioApi): SolicitacaoUsuario {
+  return {
+    id: adocao.id_adocao,
+    animal: adocao.pet.nome,
+    especie: adocao.pet.especie,
+    ong: adocao.ong.nome,
+    data: new Date(adocao.dataSolicitacao).toLocaleDateString('pt-BR', {
+      timeZone: 'UTC',
+    }),
+    status: converterStatus(adocao.status),
+    descricao: adocao.pet.desc,
+    image: adocao.pet.image,
+    justificativa: adocao.justificativa,
+    espacoAdequado: adocao.espacoAdequado,
+    passeiosDiarios: adocao.passeiosDiarios,
+    filhosMenores: adocao.filhosMenores,
+    condicoesVeterinarias: adocao.condicoesVeterinarias,
+  };
+}
 
 export default function GerenciarAdocoes() {
   const context = useContext(UsuarioLogadoContext);
-  const [solicitacoes, setSolicitacoes] = useState<SolicitacaoLocalItem[]>(() =>
-    adocoesService.listarSolicitacoesUsuario(context?.id),
-  );
 
-  const [filtro, setFiltro] = useState<Status>("Todos");
-  const [selecionada, setSelecionada] = useState<number | null>(null);
-  const [confirmandoCancelamento, setConfirmandoCancelamento] = useState<
-    number | null
-  >(null);
+  const [solicitacoes, setSolicitacoes] = useState<SolicitacaoUsuario[]>([]);
+  const [filtro, setFiltro] = useState<Status>('Todos');
+  const [selecionada, setSelecionada] = useState<string | null>(null);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
+
+  useEffect(() => {
+    async function carregarAdocoes() {
+      if (!context?.token) {
+        setErro('Sua sessão não foi encontrada. Faça login novamente.');
+        setCarregando(false);
+        return;
+      }
+
+      try {
+        setCarregando(true);
+        setErro('');
+
+        const resultado = await adocoesService.listarMinhasAdocoes(
+          context.token,
+        );
+
+        setSolicitacoes(resultado.map(mapearAdocao));
+      } catch (error) {
+        setErro(
+          error instanceof Error
+            ? error.message
+            : 'Não foi possível carregar suas adoções.',
+        );
+      } finally {
+        setCarregando(false);
+      }
+    }
+
+    carregarAdocoes();
+  }, [context?.token]);
 
   const solicitacoesFiltradas = solicitacoes.filter((item) => {
-    return filtro === "Todos" || item.status === filtro;
+    return filtro === 'Todos' || item.status === filtro;
   });
-
-  function confirmarCancelamento(id: number) {
-    const atualizadas = solicitacoes.map((item) =>
-      item.id === id ? { ...item, status: "Cancelada" as const } : item,
-    );
-    setSolicitacoes(atualizadas);
-    adocoesService.salvarSolicitacoesUsuario(atualizadas);
-    setConfirmandoCancelamento(null);
-    setSelecionada(null);
-  }
 
   function getStatusClass(status: string) {
     const classes: Record<string, string> = {
-      "Em análise": "pending",
-      Aprovada: "approved",
-      Recusada: "rejected",
-      Cancelada: "cancelled",
+      'Em análise': 'pending',
+      Aprovada: 'approved',
+      Recusada: 'rejected',
     };
 
-    return classes[status] || "";
+    return classes[status] || '';
   }
 
   const indicadores = [
     {
-      titulo: "Total de solicitações",
+      titulo: 'Total de solicitações',
       valor: solicitacoes.length,
       icon: Heart,
-      color: "green",
+      color: 'green',
     },
     {
-      titulo: "Em análise",
-      valor: solicitacoes.filter((item) => item.status === "Em análise").length,
+      titulo: 'Em análise',
+      valor: solicitacoes.filter((item) => item.status === 'Em análise').length,
       icon: Clock3,
-      color: "blue",
+      color: 'blue',
     },
     {
-      titulo: "Aprovadas",
-      valor: solicitacoes.filter((item) => item.status === "Aprovada").length,
+      titulo: 'Aprovadas',
+      valor: solicitacoes.filter((item) => item.status === 'Aprovada').length,
       icon: CheckCircle2,
-      color: "orange",
+      color: 'orange',
     },
     {
-      titulo: "Recusadas",
-      valor: solicitacoes.filter((item) => item.status === "Recusada").length,
+      titulo: 'Recusadas',
+      valor: solicitacoes.filter((item) => item.status === 'Recusada').length,
       icon: XCircle,
-      color: "purple",
+      color: 'purple',
     },
   ];
 
@@ -130,12 +197,12 @@ export default function GerenciarAdocoes() {
         </div>
 
         <div className="adocoes-filters">
-          {(["Todos", "Em análise", "Aprovada", "Recusada"] as Status[]).map(
+          {(['Todos', 'Em análise', 'Aprovada', 'Recusada'] as Status[]).map(
             (status) => (
               <button
                 type="button"
                 key={status}
-                className={filtro === status ? "active" : ""}
+                className={filtro === status ? 'active' : ''}
                 onClick={() => setFiltro(status)}
               >
                 {status}
@@ -145,11 +212,25 @@ export default function GerenciarAdocoes() {
         </div>
 
         <div className="adocoes-list">
-          {solicitacoesFiltradas.length > 0 ? (
+          {carregando ? (
+            <div className="adocoes-empty">
+              <p>Carregando suas solicitações...</p>
+            </div>
+          ) : erro ? (
+            <div className="adocoes-empty" role="alert">
+              <XCircle size={35} />
+              <h3>Não foi possível carregar as adoções</h3>
+              <p>{erro}</p>
+            </div>
+          ) : solicitacoesFiltradas.length > 0 ? (
             solicitacoesFiltradas.map((item) => (
               <article className="adocao-request-card" key={item.id}>
                 <div className="adocao-pet-icon">
-                  <PawPrint size={30} />
+                  {item.image ? (
+                    <img src={item.image} alt={item.animal} />
+                  ) : (
+                    <PawPrint size={30} />
+                  )}
                 </div>
 
                 <div className="adocao-request-info">
@@ -184,44 +265,31 @@ export default function GerenciarAdocoes() {
                     <Eye size={17} />
                     Detalhes
                   </button>
-
-                  {item.status === "Em análise" &&
-                    (confirmandoCancelamento === item.id ? (
-                      <>
-                        <button
-                          type="button"
-                          className="adocao-cancel-button"
-                          onClick={() => confirmarCancelamento(item.id)}
-                        >
-                          Confirmar
-                        </button>
-                        <button
-                          type="button"
-                          className="adocao-details-button"
-                          onClick={() => setConfirmandoCancelamento(null)}
-                        >
-                          Voltar
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        className="adocao-cancel-button"
-                        onClick={() => setConfirmandoCancelamento(item.id)}
-                      >
-                        <Ban size={16} />
-                        Cancelar
-                      </button>
-                    ))}
                 </div>
 
                 {selecionada === item.id && (
                   <div className="adocao-details">
-                    <strong>Sobre a solicitação / animal</strong>
+                    <strong>Sobre o animal</strong>
                     <p>{item.descricao}</p>
 
                     <strong>ONG responsável</strong>
                     <p>{item.ong}</p>
+
+                    <strong>Justificativa da adoção</strong>
+                    <p>{item.justificativa}</p>
+
+                    <strong>Respostas do formulário</strong>
+                    <p>
+                      Espaço adequado: {item.espacoAdequado ? 'Sim' : 'Não'}
+                    </p>
+                    <p>
+                      Passeios diários: {item.passeiosDiarios ? 'Sim' : 'Não'}
+                    </p>
+                    <p>Filhos menores: {item.filhosMenores ? 'Sim' : 'Não'}</p>
+                    <p>
+                      Condições veterinárias:{' '}
+                      {item.condicoesVeterinarias ? 'Sim' : 'Não'}
+                    </p>
 
                     <strong>Status da solicitação</strong>
                     <p>{item.status}</p>
@@ -233,7 +301,11 @@ export default function GerenciarAdocoes() {
             <div className="adocoes-empty">
               <Heart size={35} />
               <h3>Nenhuma solicitação encontrada</h3>
-              <p>Não existem solicitações com o status selecionado.</p>
+              <p>
+                {solicitacoes.length === 0
+                  ? 'Você ainda não realizou nenhuma solicitação de adoção.'
+                  : 'Não existem solicitações com o status selecionado.'}
+              </p>
             </div>
           )}
         </div>

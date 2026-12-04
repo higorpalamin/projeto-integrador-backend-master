@@ -1,155 +1,257 @@
-import { useState } from "react";
-import ManagementTable from "../components/management-table";
+import { useContext, useEffect, useState } from 'react';
+import ManagementTable from '../components/management-table';
 import ManagementModal, {
   type ManagementField,
-} from "../components/management-modal";
-import { itemToValues, useManagementModal } from "../hooks/useManagementModal";
+} from '../components/management-modal';
+import { itemToValues, useManagementModal } from '../hooks/useManagementModal';
+import { UsuarioLogadoContext } from '../contexts/authContext';
+import { adocoesService, type AdocaoRecebidaApi } from '../services/api';
 
 interface SolicitacaoOngItem {
-  id: number;
+  id: string;
   candidato: string;
   animal: string;
   data: string;
   status: string;
+  email: string;
+  telefone: string;
+  especie: string;
+  raca: string;
+  idade: string;
+  justificativa: string;
 }
 
 const camposSolicitacao: ManagementField[] = [
-  { key: "candidato", label: "Interessado", required: true },
-  { key: "animal", label: "Animal", required: true },
-  { key: "data", label: "Data da solicitação", required: true },
-  {
-    key: "status",
-    label: "Status",
-    type: "select",
-    options: ["Pendente", "Aprovada", "Recusada"],
-    required: true,
-  },
+  { key: 'candidato', label: 'Interessado' },
+  { key: 'email', label: 'E-mail' },
+  { key: 'telefone', label: 'Telefone' },
+  { key: 'animal', label: 'Animal' },
+  { key: 'especie', label: 'Espécie' },
+  { key: 'raca', label: 'Raça' },
+  { key: 'idade', label: 'Idade' },
+  { key: 'data', label: 'Data da solicitação' },
+  { key: 'status', label: 'Status' },
+  { key: 'justificativa', label: 'Justificativa' },
 ];
 
 function SolicitacoesOng() {
-  const [solicitacoes, setSolicitacoes] = useState<SolicitacaoOngItem[]>([
-    {
-      id: 1,
-      candidato: "Maria Oliveira",
-      animal: "Rex",
-      data: "10/11/2026",
-      status: "Pendente",
-    },
-    {
-      id: 2,
-      candidato: "João Santos",
-      animal: "Mimi",
-      data: "09/11/2026",
-      status: "Aprovada",
-    },
-    {
-      id: 3,
-      candidato: "Ana Costa",
-      animal: "Thor",
-      data: "08/11/2026",
-      status: "Pendente",
-    },
-    {
-      id: 4,
-      candidato: "Pedro Lima",
-      animal: "Luna",
-      data: "07/11/2026",
-      status: "Recusada",
-    },
-  ]);
+  const context = useContext(UsuarioLogadoContext);
 
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("Todos");
-  const {
-    modalState,
-    abrirVisualizar,
-    abrirEditar,
-    abrirExcluir,
-    fecharModal,
-  } = useManagementModal<SolicitacaoOngItem>();
+  const [solicitacoes, setSolicitacoes] = useState<SolicitacaoOngItem[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
 
-  function salvarSolicitacao(values: Record<string, string>) {
-    if (modalState?.mode === "edit" && modalState.item) {
-      const idAlvo = modalState.item.id;
-      setSolicitacoes((prev) =>
-        prev.map((item) =>
-          item.id === idAlvo
-            ? {
-                ...item,
-                candidato: values.candidato,
-                animal: values.animal,
-                data: values.data,
-                status: values.status,
-              }
-            : item,
-        ),
-      );
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('Todos');
+
+  const [processando, setProcessando] = useState(false);
+  const [mensagem, setMensagem] = useState('');
+  const [erroAcao, setErroAcao] = useState('');
+
+  const { modalState, abrirVisualizar, fecharModal } =
+    useManagementModal<SolicitacaoOngItem>();
+
+  useEffect(() => {
+    async function carregarSolicitacoes() {
+      if (!context?.token) {
+        setErro('Sessão não encontrada. Faça login novamente.');
+        setCarregando(false);
+        return;
+      }
+
+      try {
+        setCarregando(true);
+        setErro('');
+
+        const dados = await adocoesService.listarRecebidas(context.token);
+
+        const dadosFormatados: SolicitacaoOngItem[] = dados.map(
+          (item: AdocaoRecebidaApi) => ({
+            id: item.id_adocao,
+            candidato: item.usuario.nome,
+            email: item.usuario.email,
+            telefone: item.usuario.telefone,
+            animal: item.pet.nome,
+            especie: item.pet.especie,
+            raca: item.pet.raca,
+            idade: item.pet.idade,
+            data: new Date(item.dataSolicitacao).toLocaleDateString('pt-BR', {
+              timeZone: 'UTC',
+            }),
+            status:
+              item.status === 'PENDENTE'
+                ? 'Pendente'
+                : item.status === 'APROVADA'
+                  ? 'Aprovada'
+                  : 'Recusada',
+            justificativa: item.justificativa,
+          }),
+        );
+
+        setSolicitacoes(dadosFormatados);
+      } catch (error) {
+        setErro(
+          error instanceof Error
+            ? error.message
+            : 'Não foi possível carregar as solicitações.',
+        );
+      } finally {
+        setCarregando(false);
+      }
     }
-    fecharModal();
-  }
 
-  function confirmarExclusao() {
-    if (!modalState?.item) return;
-    const idAlvo = modalState.item.id;
-    setSolicitacoes((prev) => prev.filter((item) => item.id !== idAlvo));
-    fecharModal();
-  }
+    carregarSolicitacoes();
+  }, [context?.token]);
 
   const pendentes = solicitacoes.filter(
-    (item) => item.status === "Pendente",
+    (item) => item.status === 'Pendente',
   ).length;
+
   const aprovadas = solicitacoes.filter(
-    (item) => item.status === "Aprovada",
+    (item) => item.status === 'Aprovada',
   ).length;
+
   const recusadas = solicitacoes.filter(
-    (item) => item.status === "Recusada",
+    (item) => item.status === 'Recusada',
   ).length;
+
+  const solicitacoesFiltradas = solicitacoes.filter((item) => {
+    const correspondeBusca =
+      item.candidato.toLowerCase().includes(search.toLowerCase()) ||
+      item.animal.toLowerCase().includes(search.toLowerCase());
+
+    const correspondeFiltro = filter === 'Todos' || item.status === filter;
+
+    return correspondeBusca && correspondeFiltro;
+  });
+
+  if (carregando) {
+    return <p>Carregando solicitações...</p>;
+  }
+
+  if (erro) {
+    return <p>{erro}</p>;
+  }
+
+  async function aprovarSolicitacao(item: SolicitacaoOngItem) {
+    if (!context?.token) {
+      setErroAcao('Sessão expirada. Faça login novamente.');
+      return;
+    }
+
+    const confirmar = window.confirm(
+      `Deseja realmente aprovar a adoção de ${item.animal} para ${item.candidato}?`,
+    );
+
+    if (!confirmar) return;
+
+    try {
+      setProcessando(true);
+      setErroAcao('');
+      setMensagem('');
+
+      await adocoesService.aprovar(item.id, context.token);
+
+      setSolicitacoes((prev) =>
+        prev.map((solicitacao) =>
+          solicitacao.id === item.id
+            ? { ...solicitacao, status: 'Aprovada' }
+            : solicitacao,
+        ),
+      );
+
+      setMensagem(`A adoção de ${item.animal} foi aprovada com sucesso!`);
+    } catch (error) {
+      setErroAcao(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível aprovar a adoção.',
+      );
+    } finally {
+      setProcessando(false);
+    }
+  }
+
+  async function recusarSolicitacao(item: SolicitacaoOngItem) {
+    if (!context?.token) {
+      setErroAcao('Sessão expirada. Faça login novamente.');
+      return;
+    }
+
+    const confirmar = window.confirm(
+      `Deseja realmente recusar a adoção de ${item.animal} para ${item.candidato}?`,
+    );
+
+    if (!confirmar) return;
+
+    try {
+      setProcessando(true);
+      setErroAcao('');
+      setMensagem('');
+
+      await adocoesService.recusar(item.id, context.token);
+
+      setSolicitacoes((prev) =>
+        prev.map((solicitacao) =>
+          solicitacao.id === item.id
+            ? { ...solicitacao, status: 'Recusada' }
+            : solicitacao,
+        ),
+      );
+
+      setMensagem(`A solicitação de ${item.animal} foi recusada.`);
+    } catch (error) {
+      setErroAcao(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível recusar a adoção.',
+      );
+    } finally {
+      setProcessando(false);
+    }
+  }
 
   return (
     <>
+      {mensagem && <p className="management-success-message">{mensagem}</p>}
+
+      {erroAcao && <p className="management-error-message">{erroAcao}</p>}
+
+      {processando && <p>Processando solicitação...</p>}
       <ManagementTable
         eyebrow="ONG"
         title="Solicitações de adoção"
         description="Acompanhe e gerencie os interessados em adotar seus animais."
         stats={[
-          { label: "Total recebidas", value: solicitacoes.length },
-          { label: "Pendentes", value: pendentes },
-          { label: "Aprovadas", value: aprovadas },
-          { label: "Recusadas", value: recusadas },
+          { label: 'Total recebidas', value: solicitacoes.length },
+          { label: 'Pendentes', value: pendentes },
+          { label: 'Aprovadas', value: aprovadas },
+          { label: 'Recusadas', value: recusadas },
         ]}
         search={search}
         onSearch={setSearch}
         filter={filter}
         onFilter={setFilter}
-        filterOptions={["Todos", "Pendente", "Aprovada", "Recusada"]}
+        filterOptions={['Todos', 'Pendente', 'Aprovada', 'Recusada']}
         columns={[
-          { key: "candidato", label: "Interessado" },
-          { key: "animal", label: "Animal" },
-          { key: "data", label: "Data da solicitação" },
-          { key: "status", label: "Status" },
+          { key: 'candidato', label: 'Interessado' },
+          { key: 'animal', label: 'Animal' },
+          { key: 'data', label: 'Data da solicitação' },
+          { key: 'status', label: 'Status' },
         ]}
-        data={solicitacoes}
+        data={solicitacoesFiltradas}
         onView={abrirVisualizar}
-        onEdit={abrirEditar}
-        onDelete={abrirExcluir}
+        onApprove={aprovarSolicitacao}
+        onReject={recusarSolicitacao}
       />
 
       {modalState && (
         <ManagementModal
-          mode={modalState.mode}
-          title={
-            modalState.mode === "edit"
-              ? `Atualizar solicitação de ${modalState.item?.candidato}`
-              : modalState.mode === "view"
-                ? `Solicitação de ${modalState.item?.candidato}`
-                : "Confirmar exclusão"
-          }
+          mode="view"
+          title={`Solicitação de ${modalState.item?.candidato}`}
           fields={camposSolicitacao}
           initialValues={itemToValues(modalState.item)}
-          deleteMessage={`Deseja excluir a solicitação de "${modalState.item?.candidato}" para "${modalState.item?.animal}"?`}
           onClose={fecharModal}
-          onSubmit={salvarSolicitacao}
-          onConfirmDelete={confirmarExclusao}
         />
       )}
     </>
