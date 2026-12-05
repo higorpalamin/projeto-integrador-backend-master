@@ -10,6 +10,8 @@ import { v4 as uuid } from 'uuid';
 import { Usuario } from './usuario.entity.js';
 import { alteraUsuarioDTO } from './dto/alteraUsuario.dto.js';
 import { criaUsuarioDTO } from './dto/criaUsuario.dto.js';
+import { atualizaPerfilDTO } from './dto/atualizaPerfil.dto.js';
+import { alterarSenhaDTO } from './dto/alterarSenha.dto.js';
 
 @Injectable()
 export class usuarioService {
@@ -95,6 +97,91 @@ export class usuarioService {
     }
 
     return usuario;
+  }
+
+  async atualizarPerfilPorId(id: string, dados: atualizaPerfilDTO) {
+    const usuario = await this.retornarUsuarioPorID(id);
+
+    const email = dados.email.trim().toLowerCase();
+
+    const emailExistente = await this.usuarioRepository.findOne({
+      where: { email },
+    });
+
+    if (emailExistente && emailExistente.id !== id) {
+      throw new ConflictException('Este e-mail já está cadastrado.');
+    }
+
+    const cpfExistente = await this.usuarioRepository.findOne({
+      where: { cpf: dados.cpf },
+    });
+
+    if (cpfExistente && cpfExistente.id !== id) {
+      throw new ConflictException('Este CPF já está cadastrado.');
+    }
+
+    const telefoneExistente = await this.usuarioRepository.findOne({
+      where: { telefone: dados.telefone },
+    });
+
+    if (telefoneExistente && telefoneExistente.id !== id) {
+      throw new ConflictException('Este telefone já está cadastrado.');
+    }
+
+    usuario.nome = dados.nome.trim();
+    usuario.email = email;
+    usuario.cpf = dados.cpf;
+    usuario.dataNascimento = new Date(dados.dataNascimento);
+    usuario.telefone = dados.telefone;
+
+    await this.usuarioRepository.save(usuario);
+
+    return {
+      data: usuario.id,
+      message: 'Perfil atualizado com sucesso.',
+    };
+  }
+
+  async retornarPerfilPorId(id: string) {
+    const usuario = await this.retornarUsuarioPorID(id);
+
+    return {
+      id: usuario.id,
+      nome: usuario.nome,
+      email: usuario.email,
+      cpf: usuario.cpf,
+      dataNascimento: usuario.dataNascimento,
+      telefone: usuario.telefone,
+    };
+  }
+
+  async alterarSenhaPorId(id: string, dados: alterarSenhaDTO) {
+    const usuario = await this.retornarUsuarioPorID(id);
+
+    // Verifica se a senha atual está correta
+    if (!usuario.login(dados.senhaAtual)) {
+      throw new BadRequestException('A senha atual está incorreta.');
+    }
+
+    // Verifica se a nova senha e a confirmação coincidem
+    if (dados.novaSenha !== dados.confirmarSenha) {
+      throw new BadRequestException('As novas senhas não coincidem.');
+    }
+
+    // Impede reutilizar a senha atual
+    if (dados.senhaAtual === dados.novaSenha) {
+      throw new BadRequestException(
+        'A nova senha deve ser diferente da senha atual.',
+      );
+    }
+
+    await usuario.trocaSenha(dados.novaSenha);
+
+    await this.usuarioRepository.save(usuario);
+
+    return {
+      message: 'Senha alterada com sucesso.',
+    };
   }
 
   // ALTERAR USUARIO

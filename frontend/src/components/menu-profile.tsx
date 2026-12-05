@@ -1,5 +1,5 @@
-import { useContext, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useContext, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import {
   UserRound,
@@ -11,12 +11,12 @@ import {
   Building2,
   UsersRound,
   ClipboardList,
-} from "lucide-react";
+} from 'lucide-react';
 
-import "../styles/components/menu-profile.css";
-import { UsuarioLogadoContext } from "../contexts/authContext";
+import '../styles/components/menu-profile.css';
+import { UsuarioLogadoContext } from '../contexts/authContext';
 
-const AVATAR_FALLBACK = "/logo-icone.png";
+const AVATAR_FALLBACK = '/logo-icone.png';
 
 interface MenuProfileProps {
   nome?: string;
@@ -24,7 +24,7 @@ interface MenuProfileProps {
   foto?: string;
 }
 
-function MenuProfile({ nome = "", email = "", foto = "" }: MenuProfileProps) {
+function MenuProfile({ nome = '', email = '', foto = '' }: MenuProfileProps) {
   const [openMenu, setOpenMenu] = useState(false);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
@@ -33,65 +33,59 @@ function MenuProfile({ nome = "", email = "", foto = "" }: MenuProfileProps) {
 
   const opcoes = [
     {
-      titulo: "Painel Dashboard",
+      titulo: 'Painel Dashboard',
       icone: UserRound,
-      dashboardItem: "Painel Dashboard",
-      roles: ["ADM"],
+      dashboardItem: 'Painel Dashboard',
+      roles: ['ADM'],
     },
     {
-      titulo: "Minhas Adoções",
+      titulo: 'Minhas Adoções',
       icone: Heart,
-      dashboardItem: "Minhas adoções",
-      roles: ["USUARIO"],
+      dashboardItem: 'Minhas adoções',
+      roles: ['USUARIO'],
     },
     {
-      titulo: "Meus Animais",
+      titulo: 'Meus Animais',
       icone: PawPrint,
-      dashboardItem: "Meus animais",
-      roles: ["ONG"],
+      dashboardItem: 'Meus animais',
+      roles: ['ONG'],
     },
     {
-      titulo: "Solicitações",
+      titulo: 'Solicitações',
       icone: ClipboardList,
-      dashboardItem: "Solicitações",
-      roles: ["ONG"],
+      dashboardItem: 'Solicitações',
+      roles: ['ONG'],
     },
     {
-      titulo: "Adoções",
-      icone: Heart,
-      dashboardItem: "Adoções",
-      roles: ["ONG"],
-    },
-    {
-      titulo: "Gerenciar Animais",
+      titulo: 'Gerenciar Animais',
       icone: PawPrint,
-      dashboardItem: "Gerenciar Animais",
-      roles: ["ADM"],
+      dashboardItem: 'Gerenciar Animais',
+      roles: ['ADM'],
     },
     {
-      titulo: "Gerenciar ONGs",
+      titulo: 'Gerenciar ONGs',
       icone: Building2,
-      dashboardItem: "Gerenciar ONGs",
-      roles: ["ADM"],
+      dashboardItem: 'Gerenciar ONGs',
+      roles: ['ADM'],
     },
     {
-      titulo: "Gerenciar Usuários",
+      titulo: 'Gerenciar Usuários',
       icone: UsersRound,
-      dashboardItem: "Gerenciar Usuários",
-      roles: ["ADM"],
+      dashboardItem: 'Gerenciar Usuários',
+      roles: ['ADM'],
     },
     {
-      titulo: "Configurações",
+      titulo: 'Configurações',
       icone: Settings,
-      dashboardItem: "Configurações",
-      roles: ["ADM", "USUARIO", "ONG"],
+      dashboardItem: 'Configurações',
+      roles: ['ADM', 'USUARIO', 'ONG'],
     },
-  ].filter((opcao) => opcao.roles.includes(context?.role || ""));
+  ].filter((opcao) => opcao.roles.includes(context?.role || ''));
 
   function navegar(dashboardItem: string) {
     setOpenMenu(false);
 
-    navigate("/usuario", {
+    navigate('/usuario', {
       state: {
         activeItem: dashboardItem,
       },
@@ -101,7 +95,7 @@ function MenuProfile({ nome = "", email = "", foto = "" }: MenuProfileProps) {
   function sairDaConta() {
     setOpenMenu(false);
     context?.logout();
-    navigate("/");
+    navigate('/');
   }
 
   const fotoExibida = foto && foto !== failedSrc ? foto : AVATAR_FALLBACK;
@@ -128,14 +122,14 @@ function MenuProfile({ nome = "", email = "", foto = "" }: MenuProfileProps) {
         <span className="profile-trigger-info">
           <strong>{nome}</strong>
           <span>
-            {context?.role === "ADM" && "Administrador"}
-            {context?.role === "USUARIO" && "Adotante"}
-            {context?.role === "ONG" && "Organização"}
+            {context?.role === 'ADM' && 'Administrador'}
+            {context?.role === 'USUARIO' && 'Adotante'}
+            {context?.role === 'ONG' && 'Organização'}
           </span>
         </span>
 
         <ChevronUp
-          className={`profile-chevron ${openMenu ? "is-open" : ""}`}
+          className={`profile-chevron ${openMenu ? 'is-open' : ''}`}
           size={17}
         />
       </button>
@@ -155,9 +149,9 @@ function MenuProfile({ nome = "", email = "", foto = "" }: MenuProfileProps) {
               <span>{context?.email || email}</span>
 
               <span>
-                {context?.role === "ADM" && "Administrador"}
-                {context?.role === "USUARIO" && "Adotante"}
-                {context?.role === "ONG" && "Organização"}
+                {context?.role === 'ADM' && 'Administrador'}
+                {context?.role === 'USUARIO' && 'Adotante'}
+                {context?.role === 'ONG' && 'Organização'}
               </span>
             </div>
           </div>

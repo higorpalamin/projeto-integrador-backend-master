@@ -8,6 +8,7 @@ import ManagementModal, {
 import { itemToValues, useManagementModal } from '../hooks/useManagementModal';
 import { UsuarioLogadoContext } from '../contexts/authContext';
 import { petsService } from '../services/api';
+import MensagemToast from '../components/mensagem-toast';
 
 interface AnimalOng {
   id: string;
@@ -289,13 +290,19 @@ function MeusAnimais() {
 
   return (
     <>
-      {erro && (
-        <p role="alert" className="management-modal-error">
-          {erro}
-        </p>
-      )}
+      <div className="mensagens-container">
+        <MensagemToast
+          mensagem={mensagem}
+          tipo="sucesso"
+          onFechar={() => setMensagem('')}
+        />
 
-      {mensagem && <p role="status">{mensagem}</p>}
+        <MensagemToast
+          mensagem={erro}
+          tipo="erro"
+          onFechar={() => setErro('')}
+        />
+      </div>
 
       <ManagementTable
         eyebrow="ONG"

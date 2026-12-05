@@ -22,6 +22,29 @@ interface CadastroUsuarioPayload {
   telefone: string;
 }
 
+export interface PerfilUsuario {
+  id: string;
+  nome: string;
+  email: string;
+  cpf: string;
+  dataNascimento: string;
+  telefone: string;
+}
+
+export interface AtualizarPerfilPayload {
+  nome: string;
+  email: string;
+  cpf: string;
+  dataNascimento: string;
+  telefone: string;
+}
+
+export interface AlterarSenhaPayload {
+  senhaAtual: string;
+  novaSenha: string;
+  confirmarSenha: string;
+}
+
 interface CadastroOngPayload {
   nome: string;
   razaoSocial: string;
@@ -46,6 +69,7 @@ interface CadastroUsuarioResponse {
   id: string;
   message: string;
 }
+
 export const authService = {
   async cadastrarUsuario(
     dados: CadastroUsuarioPayload,
@@ -142,6 +166,80 @@ export const authService = {
       nome: string;
       tipo: 'USUARIO' | 'ONG';
     }>;
+  },
+
+  // CONSULTAR PERFIL COMPLETO
+  async buscarPerfil(token: string): Promise<PerfilUsuario> {
+    const resposta = await fetch(`${API_URL}/usuario/perfil`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(mensagem || 'Não foi possível carregar o perfil.');
+    }
+
+    return resultado as PerfilUsuario;
+  },
+
+  // ATUALIZAR DADOS PESSOAIS
+  async atualizarPerfil(dados: AtualizarPerfilPayload, token: string) {
+    const resposta = await fetch(`${API_URL}/usuario/perfil`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        ...dados,
+        nome: dados.nome.trim(),
+        email: dados.email.trim().toLowerCase(),
+      }),
+    });
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(mensagem || 'Não foi possível atualizar o perfil.');
+    }
+
+    return resultado;
+  },
+
+  // ALTERAR SENHA
+  async alterarSenha(dados: AlterarSenhaPayload, token: string) {
+    const resposta = await fetch(`${API_URL}/usuario/perfil/senha`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(dados),
+    });
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(mensagem || 'Não foi possível alterar a senha.');
+    }
+
+    return resultado;
   },
 };
 

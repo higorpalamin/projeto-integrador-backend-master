@@ -6,11 +6,16 @@ import {
   Param,
   Post,
   Put,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import { usuarioService } from './usuario.service.js';
 import { criaUsuarioDTO } from './dto/criaUsuario.dto.js';
 import { alteraUsuarioDTO } from './dto/alteraUsuario.dto.js';
 import { LoginUsuarioDTO } from './dto/login.dto.js';
+import { jwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { atualizaPerfilDTO } from './dto/atualizaPerfil.dto.js';
+import { alterarSenhaDTO } from './dto/alterarSenha.dto.js';
 
 @Controller('/usuario')
 export class UsuarioController {
@@ -59,6 +64,30 @@ export class UsuarioController {
       message: 'Consulta de todos os usuarios efetuada',
       usuarios: await this.usuarioService.retornarTodosUsuarios(),
     };
+  }
+
+  @Put('/perfil')
+  @UseGuards(jwtAuthGuard)
+  async atualizarMeuPerfil(
+    @Req() req: { user: { id: string } },
+    @Body() dados: atualizaPerfilDTO,
+  ) {
+    return this.usuarioService.atualizarPerfilPorId(req.user.id, dados);
+  }
+
+  @Put('/perfil/senha')
+  @UseGuards(jwtAuthGuard)
+  async alterarMinhaSenha(
+    @Req() req: { user: { id: string } },
+    @Body() dados: alterarSenhaDTO,
+  ) {
+    return this.usuarioService.alterarSenhaPorId(req.user.id, dados);
+  }
+
+  @Get('/perfil')
+  @UseGuards(jwtAuthGuard)
+  async retornarMeuPerfil(@Req() req: { user: { id: string } }) {
+    return this.usuarioService.retornarPerfilPorId(req.user.id);
   }
 
   @Get('/:id')

@@ -6,6 +6,7 @@ import ManagementModal, {
 import { itemToValues, useManagementModal } from '../hooks/useManagementModal';
 import { UsuarioLogadoContext } from '../contexts/authContext';
 import { adocoesService, type AdocaoRecebidaApi } from '../services/api';
+import MensagemToast from '../components/mensagem-toast';
 
 interface SolicitacaoOngItem {
   id: string;
@@ -213,7 +214,19 @@ function SolicitacoesOng() {
 
   return (
     <>
-      {mensagem && <p className="management-success-message">{mensagem}</p>}
+      <div className="mensagens-container">
+        <MensagemToast
+          mensagem={mensagem}
+          tipo="sucesso"
+          onFechar={() => setMensagem('')}
+        />
+
+        <MensagemToast
+          mensagem={erroAcao}
+          tipo="erro"
+          onFechar={() => setErroAcao('')}
+        />
+      </div>
 
       {erroAcao && <p className="management-error-message">{erroAcao}</p>}
 
