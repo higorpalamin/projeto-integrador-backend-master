@@ -2,16 +2,20 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Param,
   Patch,
   Post,
   Put,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import { ongService } from './ong.service.js';
 import { criaOngDTO } from './dto/criaOng.dto.js';
-import { alteraOngDTO } from './dto/alteraOng.dto.js';
 import { alteraSenhaOngDTO } from './dto/alteraSenhaOng.dto.js';
+import { jwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { atualizaPerfilOngDTO } from './dto/atualizaPerfilOng.dto.js';
 
 @Controller('/ong')
 export class ongController {
@@ -40,19 +44,48 @@ export class ongController {
     return this.ongService.retornarTodasOngs();
   }
 
+  // Consultar perfil da ONG autenticada
+  @Get('/perfil')
+  @UseGuards(jwtAuthGuard)
+  async retornarMeuPerfil(@Req() req: { user: { id: string; tipo: string } }) {
+    if (req.user.tipo !== 'ONG') {
+      throw new ForbiddenException('Acesso permitido somente para ONGs.');
+    }
+
+    return this.ongService.retornarPerfilPorId(req.user.id);
+  }
+
+  // Atualizar perfil da ONG autenticada
+  @Put('/perfil')
+  @UseGuards(jwtAuthGuard)
+  async atualizarMeuPerfil(
+    @Req() req: { user: { id: string; tipo: string } },
+    @Body() dados: atualizaPerfilOngDTO,
+  ) {
+    if (req.user.tipo !== 'ONG') {
+      throw new ForbiddenException('Acesso permitido somente para ONGs.');
+    }
+
+    return this.ongService.atualizarPerfilPorId(req.user.id, dados);
+  }
+
+  @Put('/perfil/senha')
+  @UseGuards(jwtAuthGuard)
+  async alterarMinhaSenha(
+    @Req() req: { user: { id: string; tipo: string } },
+    @Body() dadosSenha: alteraSenhaOngDTO,
+  ) {
+    if (req.user.tipo !== 'ONG') {
+      throw new ForbiddenException('Acesso permitido somente para ONGs.');
+    }
+
+    return this.ongService.alterarSenhaOng(req.user.id, dadosSenha);
+  }
+
   // Buscar ONG por ID
   @Get('/:id')
   retornarOngPorID(@Param('id') id: string) {
     return this.ongService.retornarOngPorID(id);
-  }
-
-  // Alterar dados da ONG
-  @Put('/:id')
-  alterarOngPorId(
-    @Param('id') id: string,
-    @Body() dadosAlterados: alteraOngDTO,
-  ) {
-    return this.ongService.alterarOngPorId(id, dadosAlterados);
   }
 
   // Alterar senha da ONG

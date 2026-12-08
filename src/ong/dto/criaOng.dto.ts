@@ -7,6 +7,7 @@ import {
   Length,
   Matches,
 } from 'class-validator';
+import { IsCnpjValido } from '../validator/cnpj-valido.validator.js';
 
 export class criaOngDTO {
   @IsString()
@@ -21,8 +22,7 @@ export class criaOngDTO {
 
   @IsString()
   @IsNotEmpty()
-  @Length(14, 14)
-  @Matches(/^\d{14}$/)
+  @IsCnpjValido()
   cnpj: string;
 
   @IsEmail()
@@ -40,9 +40,10 @@ export class criaOngDTO {
   @MaxLength(255)
   confirmarSenha: string;
 
-  @IsNotEmpty()
   @IsString()
-  @MaxLength(15)
+  @IsNotEmpty()
+  @Length(10, 11)
+  @Matches(/^\d{10,11}$/)
   telefone: string;
 
   @IsString()

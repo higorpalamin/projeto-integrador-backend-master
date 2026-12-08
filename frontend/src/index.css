@@ -38,7 +38,7 @@
   --sidebar-accent-foreground: #1e2a2a;
   --sidebar-border: rgba(42, 157, 143, 0.14);
   --sidebar-ring: #2a9d8f;
-  font-family: "Nunito", system-ui, sans-serif;
+  font-family: 'Nunito', system-ui, sans-serif;
   --transicao: background-color 0.3s ease;
 }
 
@@ -50,12 +50,18 @@
 
 html {
   font-size: var(--font-size);
-  background-color: var(--muted);
+  min-height: 100%;
+  background-color: var(--background);
 }
 
 body {
+  min-height: 100vh;
   background-color: var(--background);
   color: var(--foreground);
+}
+
+#root {
+  min-height: 100vh;
 }
 
 .transicao {

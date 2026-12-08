@@ -1,11 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import '../styles/pages/register-page.css';
 import { useNavigate } from 'react-router-dom';
-import { authService } from '../services/api';
+import {
+  aplicarMascaraCNPJ,
+  aplicarMascaraCPF,
+  aplicarMascaraTelefone,
+  authService,
+} from '../services/api';
+import MensagemToast from '../components/mensagem-toast';
 
 function Register() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [mensagemSucesso, setMensagemSucesso] = useState('');
   const [tipoCadastro, setTipoCadastro] = useState<'USUARIO' | 'ONG'>(
     'USUARIO',
   );
@@ -40,11 +47,13 @@ function Register() {
   function trocarTipo(tipo: 'USUARIO' | 'ONG') {
     setTipoCadastro(tipo);
     setErro('');
+    setMensagemSucesso('');
   }
 
   async function handleUserSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErro('');
+    setMensagemSucesso('');
 
     if (
       !userForm.nome.trim() ||
@@ -83,7 +92,13 @@ function Register() {
 
       console.log('Cadastro realizado:', resultado);
 
-      navigate('/login');
+      setMensagemSucesso(
+        'Cadastro realizado com sucesso! Redirecionando para o login...',
+      );
+
+      setTimeout(() => {
+        navigate('/login');
+      }, 3000);
     } catch (erro) {
       setErro(
         erro instanceof Error
@@ -99,6 +114,7 @@ function Register() {
     e.preventDefault();
 
     setErro('');
+    setMensagemSucesso('');
 
     if (
       !ongForm.nomeOng ||
@@ -142,7 +158,13 @@ function Register() {
 
       console.log('ONG cadastrada:', resultado);
 
-      navigate('/login');
+      setMensagemSucesso(
+        'ONG cadastrada com sucesso! Redirecionando para o login...',
+      );
+
+      setTimeout(() => {
+        navigate('/login');
+      }, 3000);
     } catch (error) {
       setErro(
         error instanceof Error
@@ -176,6 +198,19 @@ function Register() {
         >
           Ong
         </button>
+      </div>
+      <div className="register-messages">
+        <MensagemToast
+          mensagem={mensagemSucesso}
+          tipo="sucesso"
+          onFechar={() => setMensagemSucesso('')}
+        />
+
+        <MensagemToast
+          mensagem={erro}
+          tipo="erro"
+          onFechar={() => setErro('')}
+        />
       </div>
 
       {tipoCadastro === 'USUARIO' && (
@@ -232,35 +267,41 @@ function Register() {
             placeholder="CPF (000.000.000-00)"
             className="input-element-register"
             value={userForm.cpf}
+            maxLength={14}
+            inputMode="numeric"
             onChange={(e) =>
-              setUserForm((prev) => ({ ...prev, cpf: e.target.value }))
+              setUserForm((prev) => ({
+                ...prev,
+                cpf: aplicarMascaraCPF(e.target.value),
+              }))
             }
           />
           <input
             type="date"
             name="nasc"
             placeholder="Data Nascimento (dd/mm/aaaa)"
-            className="input-element-register"
+            className="input-date-register"
             value={userForm.nasc}
             onChange={(e) =>
               setUserForm((prev) => ({ ...prev, nasc: e.target.value }))
             }
           />
           <input
-            type="text"
+            type="tel"
             name="celular"
-            placeholder="Celular (00) 99999-9999"
+            placeholder="Celular (00) 00000-0000"
             className="input-element-register"
             value={userForm.celular}
+            maxLength={15}
+            inputMode="numeric"
             onChange={(e) =>
-              setUserForm((prev) => ({ ...prev, celular: e.target.value }))
+              setUserForm((prev) => ({
+                ...prev,
+                celular: aplicarMascaraTelefone(e.target.value),
+              }))
             }
           />
-          {erro && (
-            <p className="erro-no-login" role="alert">
-              {erro}
-            </p>
-          )}
+
           <div className="singin-container">
             <button type="submit" className="singin-button" disabled={loading}>
               {loading ? 'Cadastrando...' : 'Continuar'}
@@ -298,11 +339,16 @@ function Register() {
           <input
             type="text"
             name="cnpj"
-            placeholder="CNPJ"
+            placeholder="00.000.000/0000-00"
             className="input-element-register"
             value={ongForm.cnpj}
+            maxLength={18}
+            inputMode="numeric"
             onChange={(e) =>
-              setOngForm((prev) => ({ ...prev, cnpj: e.target.value }))
+              setOngForm((prev) => ({
+                ...prev,
+                cnpj: aplicarMascaraCNPJ(e.target.value),
+              }))
             }
           />
 
@@ -350,11 +396,16 @@ function Register() {
           <input
             type="text"
             name="celular"
-            placeholder="Celular (00) 99999-9999"
+            placeholder="(00) 00000-0000"
             className="input-element-register"
             value={ongForm.celular}
+            maxLength={15}
+            inputMode="numeric"
             onChange={(e) =>
-              setOngForm((prev) => ({ ...prev, celular: e.target.value }))
+              setOngForm((prev) => ({
+                ...prev,
+                celular: aplicarMascaraTelefone(e.target.value),
+              }))
             }
           />
 

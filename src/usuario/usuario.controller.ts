@@ -11,7 +11,6 @@ import {
 } from '@nestjs/common';
 import { usuarioService } from './usuario.service.js';
 import { criaUsuarioDTO } from './dto/criaUsuario.dto.js';
-import { alteraUsuarioDTO } from './dto/alteraUsuario.dto.js';
 import { LoginUsuarioDTO } from './dto/login.dto.js';
 import { jwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { atualizaPerfilDTO } from './dto/atualizaPerfil.dto.js';
@@ -103,28 +102,6 @@ export class UsuarioController {
     } else {
       return {
         message: 'usuario não localizado',
-        id: null,
-      };
-    }
-  }
-
-  @Put('/:id')
-  async atualizaUsuario(
-    @Param('id') id: string,
-    @Body() novosDados: alteraUsuarioDTO,
-  ): Promise<any> {
-    const retorno = await this.usuarioService.alterarUsuarioPorId(
-      id,
-      novosDados,
-    );
-    if (retorno) {
-      return {
-        message: 'usuario atualizado',
-        id: retorno,
-      };
-    } else {
-      return {
-        message: 'usuario não atualizado',
         id: null,
       };
     }

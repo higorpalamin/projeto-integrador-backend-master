@@ -14,15 +14,21 @@ import GerenciarAnimais from '../pages/gerenciar-animais';
 import GerenciarOngs from '../pages/gerenciar-ongs';
 import GerenciarUsuarios from '../pages/gerenciar-usuarios';
 import RelatoriosAdmin from '../components/relatorios-admin';
-import { UserRound, LockKeyhole, Bell, ShieldCheck } from 'lucide-react';
+import { UserRound, LockKeyhole } from 'lucide-react';
 
 import GerenciarAdocoes from '../pages/gerenciar-adocoes';
 
 import Sidebar from '../components/sidebar';
 import '../styles/components/configuracoes-conta.css';
 import '../styles/components/dashboard.css';
-import { authService, type PerfilUsuario } from '../services/api';
+import {
+  aplicarMascaraCPF,
+  authService,
+  type PerfilUsuario,
+} from '../services/api';
 import MensagemToast from './mensagem-toast';
+import type { AlterarSenhaPayload, PerfilOng } from '../services/api';
+import { aplicarMascaraCNPJ, aplicarMascaraTelefone } from '../services/api';
 
 function ConfiguracoesConta() {
   const context = useContext(UsuarioLogadoContext);
@@ -30,20 +36,28 @@ function ConfiguracoesConta() {
   const [dados, setDados] = useState({
     nome: '',
     email: '',
+
+    // Dados do usuário
     cpf: '',
     dataNascimento: '',
+
+    // Dados da ONG
+    razaoSocial: '',
+    cnpj: '',
+    cidade: '',
+    endereco: '',
+
     telefone: '',
+
+    // Segurança
     senhaAtual: '',
     novaSenha: '',
     confirmarSenha: '',
-    notificacoesEmail: true,
-    atualizacoesAdocao: true,
-    perfilPublico: false,
   });
 
-  const [perfilOriginal, setPerfilOriginal] = useState<PerfilUsuario | null>(
-    null,
-  );
+  const [perfilOriginal, setPerfilOriginal] = useState<
+    PerfilUsuario | PerfilOng | null
+  >(null);
 
   const [mensagem, setMensagem] = useState('');
   const [erro, setErro] = useState('');
@@ -52,8 +66,8 @@ function ConfiguracoesConta() {
 
   useEffect(() => {
     async function carregarPerfil() {
-      if (!context?.token || context.role !== 'USUARIO') {
-        setErro('Esta configuração está disponível para usuários.');
+      if (!context?.token || !context.role) {
+        setErro('Não foi possível identificar sua sessão.');
         setCarregando(false);
         return;
       }
@@ -62,18 +76,37 @@ function ConfiguracoesConta() {
         setCarregando(true);
         setErro('');
 
-        const perfil = await authService.buscarPerfil(context.token);
+        if (context.role === 'USUARIO') {
+          const perfil = await authService.buscarPerfil(context.token);
 
-        setPerfilOriginal(perfil);
+          setPerfilOriginal(perfil);
 
-        setDados((prev) => ({
-          ...prev,
-          nome: perfil.nome,
-          email: perfil.email,
-          cpf: perfil.cpf,
-          dataNascimento: perfil.dataNascimento.slice(0, 10),
-          telefone: perfil.telefone,
-        }));
+          setDados((prev) => ({
+            ...prev,
+            nome: perfil.nome,
+            email: perfil.email,
+            cpf: aplicarMascaraCPF(perfil.cpf),
+            dataNascimento: perfil.dataNascimento.slice(0, 10),
+            telefone: aplicarMascaraTelefone(perfil.telefone),
+          }));
+        } else if (context.role === 'ONG') {
+          const perfil = await authService.buscarPerfilOng(context.token);
+
+          setPerfilOriginal(perfil);
+
+          setDados((prev) => ({
+            ...prev,
+            nome: perfil.nome,
+            email: perfil.email,
+            razaoSocial: perfil.razaoSocial,
+            cnpj: aplicarMascaraCNPJ(perfil.cnpj),
+            telefone: aplicarMascaraTelefone(perfil.telefone),
+            cidade: perfil.cidade,
+            endereco: perfil.endereco,
+          }));
+        } else {
+          setErro('Tipo de conta não reconhecido.');
+        }
       } catch (error) {
         setErro(
           error instanceof Error
@@ -91,9 +124,23 @@ function ConfiguracoesConta() {
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const { name, value, type, checked } = e.target;
 
+    let valorFormatado = value;
+
+    if (name === 'telefone') {
+      valorFormatado = aplicarMascaraTelefone(value);
+    }
+
+    if (context?.role === 'ONG' && name === 'cnpj') {
+      valorFormatado = aplicarMascaraCNPJ(value);
+    }
+
+    if (context?.role === 'USUARIO' && name === 'cpf') {
+      valorFormatado = aplicarMascaraCPF(value);
+    }
+
     setDados((prev) => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value,
+      [name]: type === 'checkbox' ? checked : valorFormatado,
     }));
 
     setMensagem('');
@@ -106,7 +153,7 @@ function ConfiguracoesConta() {
     setMensagem('');
     setErro('');
 
-    if (!context?.token || context.role !== 'USUARIO') {
+    if (!context?.token || !context.role) {
       setErro('Não foi possível identificar sua sessão.');
       return;
     }
@@ -116,6 +163,7 @@ function ConfiguracoesConta() {
       Boolean(dados.novaSenha) ||
       Boolean(dados.confirmarSenha);
 
+    // VALIDAÇÕES DA SENHA
     if (desejaAlterarSenha) {
       if (!dados.senhaAtual) {
         setErro('Informe sua senha atual para alterá-la.');
@@ -141,53 +189,96 @@ function ConfiguracoesConta() {
     try {
       setSalvando(true);
 
-      // 1. Atualiza os dados pessoais no backend.
-      const resultado = await authService.atualizarPerfil(
-        {
-          nome: dados.nome.trim(),
-          email: dados.email.trim(),
-          cpf: dados.cpf,
+      let nomeAtualizado = dados.nome.trim();
+      let emailAtualizado = dados.email.trim().toLowerCase();
+      let mensagemSucesso = 'Perfil atualizado com sucesso!';
+
+      // 1. ATUALIZAÇÃO DO PERFIL DO USUÁRIO
+      if (context.role === 'USUARIO') {
+        const resultado = await authService.atualizarPerfil(
+          {
+            nome: nomeAtualizado,
+            email: emailAtualizado,
+            cpf: dados.cpf.replace(/\D/g, ''),
+            dataNascimento: dados.dataNascimento,
+            telefone: dados.telefone,
+          },
+          context.token,
+        );
+
+        const perfilAtualizado: PerfilUsuario = {
+          id: context.id || '',
+          nome: nomeAtualizado,
+          email: emailAtualizado,
+          cpf: dados.cpf.replace(/\D/g, ''),
           dataNascimento: dados.dataNascimento,
           telefone: dados.telefone,
-        },
-        context.token,
-      );
+        };
 
-      // Atualiza o perfil original com os dados salvos.
-      const perfilAtualizado: PerfilUsuario = {
-        id: context.id || '',
-        nome: dados.nome.trim(),
-        email: dados.email.trim().toLowerCase(),
-        cpf: dados.cpf,
-        dataNascimento: dados.dataNascimento,
-        telefone: dados.telefone,
-      };
+        setPerfilOriginal(perfilAtualizado);
 
-      setPerfilOriginal(perfilAtualizado);
+        mensagemSucesso = resultado.message || mensagemSucesso;
+      }
 
-      // 2. Atualiza o contexto e mantém o token da sessão.
+      // 2. ATUALIZAÇÃO DO PERFIL DA ONG
+      else if (context.role === 'ONG') {
+        const resultado = await authService.atualizarPerfilOng(
+          {
+            nome: nomeAtualizado,
+            email: emailAtualizado,
+            razaoSocial: dados.razaoSocial,
+            cnpj: dados.cnpj.replace(/\D/g, ''),
+            telefone: dados.telefone.replace(/\D/g, ''),
+            cidade: dados.cidade,
+            endereco: dados.endereco,
+          },
+          context.token,
+        );
+
+        const perfilAtualizado: PerfilOng = {
+          id: context.id || '',
+          nome: nomeAtualizado,
+          email: emailAtualizado,
+          razaoSocial: dados.razaoSocial,
+          cnpj: dados.cnpj.replace(/\D/g, ''),
+          telefone: dados.telefone.replace(/\D/g, ''),
+          cidade: dados.cidade,
+          endereco: dados.endereco,
+          isOng: true,
+          dataCriacao: (perfilOriginal as PerfilOng | null)?.dataCriacao || '',
+        };
+
+        setPerfilOriginal(perfilAtualizado);
+
+        mensagemSucesso = resultado.message || mensagemSucesso;
+      }
+
+      // 3. ATUALIZA O CONTEXTO DE AUTENTICAÇÃO
       context.setUsuario({
         id: context.id,
-        name: perfilAtualizado.nome,
-        email: perfilAtualizado.email,
+        name: nomeAtualizado,
+        email: emailAtualizado,
         foto: context.foto,
         role: context.role,
         token: context.token,
       });
 
-      // 3. Altera a senha somente se os campos foram preenchidos.
+      // 4. ALTERAÇÃO DE SENHA
       if (desejaAlterarSenha) {
-        await authService.alterarSenha(
-          {
-            senhaAtual: dados.senhaAtual,
-            novaSenha: dados.novaSenha,
-            confirmarSenha: dados.confirmarSenha,
-          },
-          context.token,
-        );
+        const dadosSenha: AlterarSenhaPayload = {
+          senhaAtual: dados.senhaAtual,
+          novaSenha: dados.novaSenha,
+          confirmarSenha: dados.confirmarSenha,
+        };
+
+        if (context.role === 'USUARIO') {
+          await authService.alterarSenha(dadosSenha, context.token);
+        } else if (context.role === 'ONG') {
+          await authService.alterarSenhaOng(dadosSenha, context.token);
+        }
       }
 
-      // Limpa os campos de senha após o processamento.
+      // 5. LIMPA OS CAMPOS DE SENHA
       setDados((prev) => ({
         ...prev,
         senhaAtual: '',
@@ -198,7 +289,7 @@ function ConfiguracoesConta() {
       setMensagem(
         desejaAlterarSenha
           ? 'Perfil e senha atualizados com sucesso!'
-          : resultado.message || 'Perfil atualizado com sucesso!',
+          : mensagemSucesso,
       );
     } catch (error) {
       setErro(
@@ -213,17 +304,37 @@ function ConfiguracoesConta() {
 
   function cancelarAlteracoes() {
     if (perfilOriginal) {
-      setDados((prev) => ({
-        ...prev,
-        nome: perfilOriginal.nome,
-        email: perfilOriginal.email,
-        cpf: perfilOriginal.cpf,
-        dataNascimento: perfilOriginal.dataNascimento.slice(0, 10),
-        telefone: perfilOriginal.telefone,
-        senhaAtual: '',
-        novaSenha: '',
-        confirmarSenha: '',
-      }));
+      if (context?.role === 'USUARIO') {
+        const perfil = perfilOriginal as PerfilUsuario;
+
+        setDados((prev) => ({
+          ...prev,
+          nome: perfil.nome,
+          email: perfil.email,
+          cpf: dados.cpf.replace(/\D/g, ''),
+          dataNascimento: perfil.dataNascimento.slice(0, 10),
+          telefone: perfil.telefone,
+          senhaAtual: '',
+          novaSenha: '',
+          confirmarSenha: '',
+        }));
+      } else if (context?.role === 'ONG') {
+        const perfil = perfilOriginal as PerfilOng;
+
+        setDados((prev) => ({
+          ...prev,
+          nome: perfil.nome,
+          email: perfil.email,
+          razaoSocial: perfil.razaoSocial,
+          cnpj: aplicarMascaraCNPJ(perfil.cnpj),
+          telefone: aplicarMascaraTelefone(perfil.telefone),
+          cidade: perfil.cidade,
+          endereco: perfil.endereco,
+          senhaAtual: '',
+          novaSenha: '',
+          confirmarSenha: '',
+        }));
+      }
     }
 
     setMensagem('');
@@ -238,7 +349,7 @@ function ConfiguracoesConta() {
     );
   }
 
-  if (context?.role !== 'USUARIO') {
+  if (context?.role !== 'USUARIO' && context?.role !== 'ONG') {
     return (
       <section className="settings-page">
         <MensagemToast
@@ -271,25 +382,41 @@ function ConfiguracoesConta() {
             </div>
 
             <div>
-              <h2>Dados pessoais</h2>
-              <p>Atualize suas informações de cadastro.</p>
+              <h2>
+                {context?.role === 'ONG'
+                  ? 'Dados da organização'
+                  : 'Dados pessoais'}
+              </h2>
+              <p>
+                {context?.role === 'ONG'
+                  ? 'Atualize as informações cadastrais da sua ONG.'
+                  : 'Atualize suas informações de cadastro.'}
+              </p>
             </div>
           </div>
 
           <div className="settings-fields">
+            {/* NOME */}
             <div className="settings-field">
-              <label htmlFor="nome">Nome completo</label>
+              <label htmlFor="nome">
+                {context?.role === 'ONG' ? 'Nome da ONG' : 'Nome completo'}
+              </label>
               <input
                 id="nome"
                 type="text"
                 name="nome"
                 value={dados.nome}
                 onChange={handleChange}
-                placeholder="Seu nome completo"
+                placeholder={
+                  context?.role === 'ONG'
+                    ? 'Nome da organização'
+                    : 'Seu nome completo'
+                }
                 required
               />
             </div>
 
+            {/* E-MAIL */}
             <div className="settings-field">
               <label htmlFor="email">E-mail</label>
               <input
@@ -303,41 +430,114 @@ function ConfiguracoesConta() {
               />
             </div>
 
-            <div className="settings-field">
-              <label htmlFor="cpf">CPF</label>
-              <input
-                id="cpf"
-                type="text"
-                name="cpf"
-                value={dados.cpf}
-                onChange={handleChange}
-                placeholder="Somente números"
-                maxLength={11}
-                required
-              />
-            </div>
+            {/* CAMPOS EXCLUSIVOS DO USUÁRIO */}
+            {context?.role === 'USUARIO' && (
+              <>
+                <div className="settings-field">
+                  <label htmlFor="cpf">CPF</label>
+                  <input
+                    id="cpf"
+                    type="text"
+                    name="cpf"
+                    value={dados.cpf}
+                    onChange={handleChange}
+                    placeholder="000.000.000-00"
+                    maxLength={14}
+                    inputMode="numeric"
+                    required
+                  />
+                </div>
 
-            <div className="settings-field">
-              <label htmlFor="dataNascimento">Data de nascimento</label>
-              <input
-                id="dataNascimento"
-                type="date"
-                name="dataNascimento"
-                value={dados.dataNascimento}
-                onChange={handleChange}
-                required
-              />
-            </div>
+                <div className="settings-field">
+                  <label htmlFor="dataNascimento">Data de nascimento</label>
+                  <input
+                    id="dataNascimento"
+                    type="date"
+                    name="dataNascimento"
+                    className="settings-date-input"
+                    value={dados.dataNascimento}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+              </>
+            )}
 
+            {/* CAMPOS EXCLUSIVOS DA ONG */}
+            {context?.role === 'ONG' && (
+              <>
+                <div className="settings-field">
+                  <label htmlFor="razaoSocial">Razão social</label>
+                  <input
+                    id="razaoSocial"
+                    type="text"
+                    name="razaoSocial"
+                    value={dados.razaoSocial}
+                    onChange={handleChange}
+                    placeholder="Razão social da ONG"
+                    required
+                  />
+                </div>
+
+                <div className="settings-field">
+                  <label htmlFor="cnpj">CNPJ</label>
+                  <input
+                    id="cnpj"
+                    type="text"
+                    name="cnpj"
+                    value={dados.cnpj}
+                    onChange={handleChange}
+                    placeholder="00.000.000/0000-00"
+                    maxLength={18}
+                    inputMode="numeric"
+                    required
+                  />
+                </div>
+
+                <div className="settings-field">
+                  <label htmlFor="cidade">Cidade</label>
+                  <input
+                    id="cidade"
+                    type="text"
+                    name="cidade"
+                    value={dados.cidade}
+                    onChange={handleChange}
+                    placeholder="Cidade da ONG"
+                    required
+                  />
+                </div>
+
+                <div className="settings-field">
+                  <label htmlFor="endereco">Endereço</label>
+                  <input
+                    id="endereco"
+                    type="text"
+                    name="endereco"
+                    value={dados.endereco}
+                    onChange={handleChange}
+                    placeholder="Endereço completo"
+                    required
+                  />
+                </div>
+              </>
+            )}
+
+            {/* TELEFONE - COMPARTILHADO */}
+            {/* TELEFONE - COMPARTILHADO */}
             <div className="settings-field">
               <label htmlFor="telefone">Telefone</label>
+
               <input
                 id="telefone"
                 type="tel"
                 name="telefone"
                 value={dados.telefone}
                 onChange={handleChange}
-                placeholder="(00) 00000-0000"
+                placeholder={
+                  context?.role === 'ONG' ? '(00) 00000-0000' : 'Telefone'
+                }
+                maxLength={context?.role === 'ONG' ? 15 : undefined}
+                inputMode={context?.role === 'ONG' ? 'numeric' : undefined}
                 required
               />
             </div>
@@ -393,86 +593,6 @@ function ConfiguracoesConta() {
                 placeholder="Confirme sua nova senha"
               />
             </div>
-          </div>
-        </section>
-
-        {/* NOTIFICAÇÕES */}
-        <section className="settings-card">
-          <div className="settings-card-header">
-            <div className="settings-icon">
-              <Bell size={21} />
-            </div>
-
-            <div>
-              <h2>Notificações</h2>
-              <p>Escolha quais notificações deseja receber.</p>
-            </div>
-          </div>
-
-          <div className="settings-options">
-            <label className="settings-option">
-              <div>
-                <strong>Notificações por e-mail</strong>
-                <p>Receba atualizações diretamente no seu e-mail.</p>
-              </div>
-
-              <input
-                type="checkbox"
-                name="notificacoesEmail"
-                checked={dados.notificacoesEmail}
-                onChange={handleChange}
-              />
-            </label>
-
-            <label className="settings-option">
-              <div>
-                <strong>Atualizações de adoção</strong>
-                <p>
-                  Receba informações sobre o andamento das solicitações de
-                  adoção.
-                </p>
-              </div>
-
-              <input
-                type="checkbox"
-                name="atualizacoesAdocao"
-                checked={dados.atualizacoesAdocao}
-                onChange={handleChange}
-              />
-            </label>
-          </div>
-        </section>
-
-        {/* PRIVACIDADE */}
-        <section className="settings-card">
-          <div className="settings-card-header">
-            <div className="settings-icon">
-              <ShieldCheck size={21} />
-            </div>
-
-            <div>
-              <h2>Privacidade</h2>
-              <p>Controle a visibilidade das informações da sua conta.</p>
-            </div>
-          </div>
-
-          <div className="settings-options">
-            <label className="settings-option">
-              <div>
-                <strong>Perfil público</strong>
-                <p>
-                  Permitir que suas informações básicas sejam visualizadas por
-                  outros usuários.
-                </p>
-              </div>
-
-              <input
-                type="checkbox"
-                name="perfilPublico"
-                checked={dados.perfilPublico}
-                onChange={handleChange}
-              />
-            </label>
           </div>
         </section>
 

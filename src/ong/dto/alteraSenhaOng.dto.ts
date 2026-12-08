@@ -9,4 +9,9 @@ export class alteraSenhaOngDTO {
   @IsNotEmpty()
   @MinLength(6)
   novaSenha: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(6)
+  confirmarSenha: string;
 }

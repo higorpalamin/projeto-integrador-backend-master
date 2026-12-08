@@ -1,4 +1,3 @@
-
 .settings-page {
   width: 100%;
   max-width: 1100px;
@@ -195,6 +194,53 @@
   background: #edf7ef;
   color: #347448;
   border: 1px solid #cce7d2;
+}
+
+/* CAMPO DATA DE NASCIMENTO */
+.settings-date-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+
+  background-color: #fff;
+  border: 1px solid #dce2e8;
+  border-radius: 8px;
+
+  color: #334155;
+  font-family: inherit;
+  font-size: 14px;
+
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  cursor: pointer;
+}
+
+/* FOCO */
+.settings-date-input:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+}
+
+/* ÍCONE DO CALENDÁRIO */
+.settings-date-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+.settings-date-input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* COMPATIBILIDADE COM TELAS MENORES */
+@media (max-width: 480px) {
+  .settings-date-input {
+    height: 44px;
+    font-size: 13px;
+  }
 }
 
 @media (max-width: 650px) {

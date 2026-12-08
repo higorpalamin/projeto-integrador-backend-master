@@ -45,6 +45,29 @@ export interface AlterarSenhaPayload {
   confirmarSenha: string;
 }
 
+export interface PerfilOng {
+  id: string;
+  nome: string;
+  razaoSocial: string;
+  cnpj: string;
+  email: string;
+  telefone: string;
+  cidade: string;
+  endereco: string;
+  isOng: boolean;
+  dataCriacao: string;
+}
+
+export interface AtualizarPerfilOngPayload {
+  nome: string;
+  razaoSocial: string;
+  cnpj: string;
+  email: string;
+  telefone: string;
+  cidade: string;
+  endereco: string;
+}
+
 interface CadastroOngPayload {
   nome: string;
   razaoSocial: string;
@@ -70,6 +93,70 @@ interface CadastroUsuarioResponse {
   message: string;
 }
 
+export function aplicarMascaraCNPJ(valor: string): string {
+  const numeros = valor.replace(/\D/g, '').slice(0, 14);
+
+  let formatado = numeros;
+
+  if (numeros.length > 2) {
+    formatado = `${numeros.slice(0, 2)}.${numeros.slice(2)}`;
+  }
+
+  if (numeros.length > 5) {
+    formatado = `${numeros.slice(0, 2)}.${numeros.slice(2, 5)}.${numeros.slice(5)}`;
+  }
+
+  if (numeros.length > 8) {
+    formatado = `${numeros.slice(0, 2)}.${numeros.slice(2, 5)}.${numeros.slice(5, 8)}/${numeros.slice(8)}`;
+  }
+
+  if (numeros.length > 12) {
+    formatado = `${numeros.slice(0, 2)}.${numeros.slice(2, 5)}.${numeros.slice(5, 8)}/${numeros.slice(8, 12)}-${numeros.slice(12)}`;
+  }
+
+  return formatado;
+}
+
+export function aplicarMascaraTelefone(valor: string): string {
+  const numeros = valor.replace(/\D/g, '').slice(0, 11);
+
+  if (numeros.length <= 2) {
+    return numeros.length ? `(${numeros}` : '';
+  }
+
+  if (numeros.length <= 10) {
+    return numeros.replace(
+      /^(\d{2})(\d{0,4})(\d{0,4})$/,
+      (_, ddd, parte1, parte2) =>
+        `(${ddd}) ${parte1}${parte2 ? `-${parte2}` : ''}`,
+    );
+  }
+
+  return numeros.replace(
+    /^(\d{2})(\d{0,5})(\d{0,4})$/,
+    (_, ddd, parte1, parte2) =>
+      `(${ddd}) ${parte1}${parte2 ? `-${parte2}` : ''}`,
+  );
+}
+
+export function aplicarMascaraCPF(valor: string): string {
+  const numeros = valor.replace(/\D/g, '').slice(0, 11);
+
+  if (numeros.length <= 3) {
+    return numeros;
+  }
+
+  if (numeros.length <= 6) {
+    return `${numeros.slice(0, 3)}.${numeros.slice(3)}`;
+  }
+
+  if (numeros.length <= 9) {
+    return `${numeros.slice(0, 3)}.${numeros.slice(3, 6)}.${numeros.slice(6)}`;
+  }
+
+  return `${numeros.slice(0, 3)}.${numeros.slice(3, 6)}.${numeros.slice(6, 9)}-${numeros.slice(9)}`;
+}
+
 export const authService = {
   async cadastrarUsuario(
     dados: CadastroUsuarioPayload,
@@ -82,6 +169,8 @@ export const authService = {
       body: JSON.stringify({
         ...dados,
         email: dados.email.trim().toLowerCase(),
+        cpf: dados.cpf.replace(/\D/g, ''),
+        telefone: dados.telefone.replace(/\D/g, ''),
       }),
     });
 
@@ -107,6 +196,8 @@ export const authService = {
       body: JSON.stringify({
         ...dados,
         email: dados.email.trim().toLowerCase(),
+        cnpj: dados.cnpj.replace(/\D/g, ''),
+        telefone: dados.telefone.replace(/\D/g, ''),
       }),
     });
 
@@ -166,6 +257,85 @@ export const authService = {
       nome: string;
       tipo: 'USUARIO' | 'ONG';
     }>;
+  },
+
+  // CONSULTAR PERFIL DA ONG
+  async buscarPerfilOng(token: string): Promise<PerfilOng> {
+    const resposta = await fetch(`${API_URL}/ong/perfil`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(mensagem || 'Não foi possível carregar o perfil da ONG.');
+    }
+
+    return resultado as PerfilOng;
+  },
+
+  // ATUALIZAR PERFIL DA ONG
+  async atualizarPerfilOng(dados: AtualizarPerfilOngPayload, token: string) {
+    const resposta = await fetch(`${API_URL}/ong/perfil`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        ...dados,
+        nome: dados.nome.trim(),
+        razaoSocial: dados.razaoSocial.trim(),
+        email: dados.email.trim().toLowerCase(),
+        cidade: dados.cidade.trim(),
+        endereco: dados.endereco.trim(),
+      }),
+    });
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(
+        mensagem || 'Não foi possível atualizar o perfil da ONG.',
+      );
+    }
+
+    return resultado;
+  },
+
+  // ALTERAR SENHA DA ONG
+  async alterarSenhaOng(dados: AlterarSenhaPayload, token: string) {
+    const resposta = await fetch(`${API_URL}/ong/perfil/senha`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(dados),
+    });
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+      const mensagem = Array.isArray(resultado.message)
+        ? resultado.message.join(', ')
+        : resultado.message;
+
+      throw new Error(mensagem || 'Não foi possível alterar a senha da ONG.');
+    }
+
+    return resultado;
   },
 
   // CONSULTAR PERFIL COMPLETO

@@ -13,6 +13,7 @@ import { criaOngDTO } from './dto/criaOng.dto.js';
 import { alteraOngDTO } from './dto/alteraOng.dto.js';
 import { alteraSenhaOngDTO } from './dto/alteraSenhaOng.dto.js';
 import { Usuario } from '../usuario/usuario.entity.js';
+import { atualizaPerfilOngDTO } from './dto/atualizaPerfilOng.dto.js';
 
 @Injectable()
 export class ongService {
@@ -180,12 +181,108 @@ export class ongService {
       throw new UnauthorizedException('Senha atual incorreta.');
     }
 
+    if (dadosSenha.novaSenha !== dadosSenha.confirmarSenha) {
+      throw new BadRequestException('A confirmação da nova senha não confere.');
+    }
+
+    if (ong.login(dadosSenha.novaSenha)) {
+      throw new BadRequestException(
+        'A nova senha deve ser diferente da senha atual.',
+      );
+    }
+
     ong.trocaSenha(dadosSenha.novaSenha);
 
     await this.ongRepository.save(ong);
 
     return {
       mensagem: 'Senha alterada com sucesso.',
+    };
+  }
+
+  // Retornar perfil da ONG autenticada
+  async retornarPerfilPorId(id: string) {
+    const ong = await this.ongRepository.findOne({
+      where: { id },
+    });
+
+    if (!ong) {
+      throw new NotFoundException('ONG não encontrada.');
+    }
+
+    return this.removerSenha(ong);
+  }
+
+  // Atualizar perfil da ONG autenticada
+  async atualizarPerfilPorId(id: string, dados: atualizaPerfilOngDTO) {
+    const ong = await this.ongRepository.findOne({
+      where: { id },
+    });
+
+    if (!ong) {
+      throw new NotFoundException('ONG não encontrada.');
+    }
+
+    const email = dados.email.trim().toLowerCase();
+
+    // Verifica e-mail em outra ONG
+    const emailOng = await this.ongRepository.findOne({
+      where: { email },
+    });
+
+    if (emailOng && emailOng.id !== id) {
+      throw new ConflictException('Este e-mail já está cadastrado.');
+    }
+
+    // Verifica e-mail em usuário
+    const emailUsuario = await this.usuarioRepository.findOne({
+      where: { email },
+    });
+
+    if (emailUsuario) {
+      throw new ConflictException('Este e-mail já está cadastrado.');
+    }
+
+    // Verifica CNPJ
+    const cnpjExistente = await this.ongRepository.findOne({
+      where: { cnpj: dados.cnpj },
+    });
+
+    if (cnpjExistente && cnpjExistente.id !== id) {
+      throw new ConflictException('Este CNPJ já está cadastrado.');
+    }
+
+    // Verifica razão social
+    const razaoSocialExistente = await this.ongRepository.findOne({
+      where: { razaoSocial: dados.razaoSocial },
+    });
+
+    if (razaoSocialExistente && razaoSocialExistente.id !== id) {
+      throw new ConflictException('Esta razão social já está cadastrada.');
+    }
+
+    // Verifica telefone
+    const telefoneExistente = await this.ongRepository.findOne({
+      where: { telefone: dados.telefone },
+    });
+
+    if (telefoneExistente && telefoneExistente.id !== id) {
+      throw new ConflictException('Este telefone já está cadastrado.');
+    }
+
+    ong.nome = dados.nome.trim();
+    ong.razaoSocial = dados.razaoSocial.trim();
+    ong.cnpj = dados.cnpj;
+    ong.email = email;
+    ong.telefone = dados.telefone;
+    ong.cidade = dados.cidade.trim();
+    ong.endereco = dados.endereco.trim();
+
+    const ongAtualizada = await this.ongRepository.save(ong);
+
+    return {
+      data: ongAtualizada.id,
+      message: 'Perfil da ONG atualizado com sucesso.',
     };
   }
 
