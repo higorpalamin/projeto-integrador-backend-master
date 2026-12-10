@@ -523,7 +523,6 @@ function ConfiguracoesConta() {
             )}
 
             {/* TELEFONE - COMPARTILHADO */}
-            {/* TELEFONE - COMPARTILHADO */}
             <div className="settings-field">
               <label htmlFor="telefone">Telefone</label>
 

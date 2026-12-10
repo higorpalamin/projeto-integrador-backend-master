@@ -1,34 +1,50 @@
+/* Fundo do modal */
+
 .container-card-adocao {
   position: fixed;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px;
   background-color: rgba(0, 0, 0, 0.5);
   z-index: 100;
+  box-sizing: border-box;
 }
 
+/* Caixa principal */
+
 .box-card-container {
-  width: 40%;
-  padding: 10px 20px;
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: 15px 25px;
   background-color: white;
   border-radius: 16px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+  overflow-y: auto;
 }
+
+/* Cabeçalho */
 
 .box-card-header {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
+  gap: 15px;
   padding: 5px;
 
   .title-box {
     font-size: large;
     font-weight: bold;
+    margin: 0;
   }
 
   .btn-fechar {
+    flex-shrink: 0;
     padding: 5px 10px;
     font-size: xx-large;
     color: var(--muted-foreground);
@@ -43,66 +59,103 @@
   }
 }
 
+/* Corpo */
+
 .box-card-body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
   width: 100%;
+  gap: 15px;
+  box-sizing: border-box;
 
   .identificacao-pet {
-    padding: 10px 20px;
-    margin: 20px 0px;
+    padding: 15px;
+    margin: 10px 0;
     width: 100%;
-    height: 80px;
+    min-height: 65px;
+    height: auto;
     border: 1px solid var(--border);
     border-radius: 8px;
     background-color: var(--background);
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
   }
 
   .container-perguntas {
     width: 100%;
+    box-sizing: border-box;
+  }
+
+  .container-perguntas p {
+    line-height: 1.5;
+    margin: 5px 0 10px;
   }
 
   .container-radios {
     display: flex;
     flex-direction: row;
-    justify-content: space-evenly;
+    justify-content: flex-start;
     align-items: center;
+    gap: 25px;
   }
 }
+
+/* Opções de resposta */
+
 .radio-input {
   display: flex;
-  gap: 10px;
-  padding: 10px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 5px;
 
-  .input-radio:hover {
+  .input-radio {
+    cursor: pointer;
+    accent-color: var(--primary);
+  }
+
+  label {
     cursor: pointer;
   }
 }
+
+/* Campo de justificativa */
 
 .textarea {
   margin-top: 10px;
   width: 100%;
-  resize: none;
-  padding: 10px;
-  border-radius: 18px;
+  max-width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 14px;
 
-  &:hover {
-    cursor: pointer;
+  &:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
   }
 }
+
+/* Rodapé */
 
 .box-card-footer {
   display: flex;
   flex-direction: row;
-  justify-content: end;
-  padding: 2px 5px;
-  margin-top: 10px;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 15px;
+  padding: 5px;
+  margin-top: 15px;
 
   .btn-enviar {
-    width: 100px;
-    height: 40px;
+    width: 110px;
+    min-height: 42px;
     font-size: medium;
     font-weight: bold;
     background-color: var(--accent);
@@ -122,5 +175,121 @@
 .erro-no-login {
   text-align: center;
   color: red;
+  font-size: 14px;
+  margin: 0;
 }
 
+/* Tablets */
+
+@media (max-width: 768px) {
+  .container-card-adocao {
+    padding: 15px;
+  }
+
+  .box-card-container {
+    max-width: 550px;
+    padding: 15px 20px;
+  }
+
+  .box-card-body {
+    gap: 12px;
+  }
+}
+
+/* Celulares */
+
+@media (max-width: 600px) {
+  .container-card-adocao {
+    padding: 10px;
+    align-items: center;
+  }
+
+  .box-card-container {
+    width: 100%;
+    max-width: 480px;
+    max-height: 94vh;
+    max-height: 94dvh;
+    padding: 12px 16px;
+    border-radius: 14px;
+  }
+
+  .box-card-header {
+    padding: 3px;
+
+    .title-box {
+      font-size: 17px;
+    }
+
+    .btn-fechar {
+      font-size: 26px;
+      padding: 3px 8px;
+    }
+  }
+
+  .box-card-body {
+    gap: 12px;
+
+    .identificacao-pet {
+      padding: 12px;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    .container-perguntas p {
+      font-size: 14px;
+    }
+
+    .container-radios {
+      gap: 15px;
+    }
+  }
+
+  .radio-input {
+    padding: 6px 3px;
+    font-size: 14px;
+  }
+
+  .textarea {
+    min-height: 100px;
+    font-size: 14px;
+  }
+
+  .box-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+
+    .btn-enviar {
+      width: 100%;
+    }
+  }
+
+  .erro-no-login {
+    font-size: 13px;
+  }
+}
+
+/* Celulares pequenos */
+
+@media (max-width: 360px) {
+  .box-card-container {
+    padding: 10px 12px;
+  }
+
+  .box-card-header .title-box {
+    font-size: 16px;
+  }
+
+  .box-card-body {
+    .container-perguntas p {
+      font-size: 13px;
+    }
+
+    .container-radios {
+      gap: 10px;
+    }
+  }
+
+  .radio-input {
+    font-size: 13px;
+  }
+}

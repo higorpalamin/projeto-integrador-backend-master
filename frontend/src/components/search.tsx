@@ -1,6 +1,7 @@
-import { Cat, Dog, MapPin, Search } from "lucide-react";
-import "../styles/components/search.css";
-import type { EspecieFiltro } from "../types/pet-type";
+import { useState } from 'react';
+import { Cat, Dog, MapPin, Search, Menu, X } from 'lucide-react';
+import '../styles/components/search.css';
+import type { EspecieFiltro } from '../types/pet-type';
 
 interface SearchNavProps {
   termo: string;
@@ -19,8 +20,16 @@ function SearchNav({
   especie,
   onEspecieChange,
 }: SearchNavProps) {
+  const [menuAberto, setMenuAberto] = useState(false);
+
+  function selecionarEspecie(valor: EspecieFiltro) {
+    onEspecieChange(valor);
+    setMenuAberto(false);
+  }
+
   return (
     <div className="container-search">
+      {/* Pesquisa por nome ou raça */}
       <div className="wrapper-name">
         <Search size={18} />
 
@@ -33,40 +42,59 @@ function SearchNav({
           onChange={(e) => onTermoChange(e.target.value)}
         />
       </div>
-      <div className="wrapper-region">
-        <MapPin size={18} />
 
-        <input
-          type="text"
-          placeholder="Região / Cidade"
-          className="input-region"
-          value={regiao}
-          onChange={(e) => onRegiaoChange(e.target.value)}
-        />
+      {/* Botão hambúrguer: aparece somente no celular */}
+      <button
+        type="button"
+        className="button-menu-search"
+        onClick={() => setMenuAberto((estado) => !estado)}
+        aria-label={menuAberto ? 'Fechar filtros' : 'Abrir filtros'}
+        aria-expanded={menuAberto}
+      >
+        {menuAberto ? <X size={23} /> : <Menu size={23} />}
+        <span>Filtros</span>
+      </button>
+
+      {/* Filtros */}
+      <div className={`search-filters ${menuAberto ? 'open' : ''}`}>
+        <div className="wrapper-region">
+          <MapPin size={18} />
+
+          <input
+            type="text"
+            placeholder="Região / Cidade"
+            className="input-region"
+            value={regiao}
+            onChange={(e) => onRegiaoChange(e.target.value)}
+          />
+        </div>
+
+        <button
+          type="button"
+          className={`button-filter ${especie === 'Todos' ? 'active' : ''}`}
+          onClick={() => selecionarEspecie('Todos')}
+        >
+          Todos
+        </button>
+
+        <button
+          type="button"
+          className={`button-filter ${especie === 'Canina' ? 'active' : ''}`}
+          onClick={() => selecionarEspecie('Canina')}
+        >
+          <Dog size={18} />
+          Cão
+        </button>
+
+        <button
+          type="button"
+          className={`button-filter ${especie === 'Felina' ? 'active' : ''}`}
+          onClick={() => selecionarEspecie('Felina')}
+        >
+          <Cat size={18} />
+          Gatos
+        </button>
       </div>
-      <button
-        type="button"
-        className={`button-all ${especie === "Todos" ? "active" : ""}`}
-        onClick={() => onEspecieChange("Todos")}
-      >
-        Todos
-      </button>
-      <button
-        type="button"
-        className={`button-dog ${especie === "Canina" ? "active" : ""}`}
-        onClick={() => onEspecieChange("Canina")}
-      >
-        <Dog size={18} />
-        Cão
-      </button>
-      <button
-        type="button"
-        className={`button-cat ${especie === "Felina" ? "active" : ""}`}
-        onClick={() => onEspecieChange("Felina")}
-      >
-        <Cat size={18} />
-        Gatos
-      </button>
     </div>
   );
 }

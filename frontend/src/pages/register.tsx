@@ -215,7 +215,6 @@ function Register() {
 
       {tipoCadastro === 'USUARIO' && (
         <form className="form-container-register" onSubmit={handleUserSubmit}>
-          <p>Usuário</p>
           <input
             type="text"
             name="nome"
@@ -312,8 +311,6 @@ function Register() {
 
       {tipoCadastro === 'ONG' && (
         <form className="form-container-register" onSubmit={handleOngSubmit}>
-          <p>Ong</p>
-
           <input
             type="text"
             name="nomeOng"

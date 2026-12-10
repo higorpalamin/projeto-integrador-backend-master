@@ -99,12 +99,10 @@ function Login() {
         </div>
       </form>
 
-      <div>
-        <p>Ainda não tem uma conta?</p>
-        <button type="button" onClick={signupPage}>
-          Cadastre-se
-        </button>
-      </div>
+      <p>Ainda não tem uma conta?</p>
+      <button type="button" onClick={signupPage} className='cadastre-button'>
+        Cadastre-se
+      </button>
     </div>
   );
 }

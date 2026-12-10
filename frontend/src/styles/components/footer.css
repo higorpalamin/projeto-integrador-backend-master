@@ -1,0 +1,149 @@
+.footer-container {
+  width: 100%;
+  margin-top: 50px;
+  padding: 45px 7% 20px;
+  background-color: #fff;
+  border-top: 1px solid var(--border);
+  box-sizing: border-box;
+}
+
+.footer-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1.5fr;
+  gap: 50px;
+  padding-bottom: 35px;
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.footer-logo {
+  width: 150px;
+  height: auto;
+  object-fit: contain;
+}
+
+.footer-brand p,
+.footer-purpose p {
+  max-width: 350px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.footer-links,
+.footer-purpose {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.footer-links h3,
+.footer-purpose h3 {
+  color: var(--primary);
+  font-size: 17px;
+  margin: 0 0 5px;
+}
+
+.footer-links a {
+  color: var(--muted-foreground);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s ease;
+}
+
+.footer-links a:hover {
+  color: var(--primary);
+}
+
+.footer-purpose span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 5px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.footer-bottom {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.footer-bottom p,
+.footer-bottom span {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  margin: 0;
+}
+
+.footer-bottom span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Tablets */
+
+@media (max-width: 768px) {
+  .footer-container {
+    padding: 35px 5% 20px;
+  }
+
+  .footer-content {
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Celulares */
+
+@media (max-width: 480px) {
+  .footer-container {
+    margin-top: 35px;
+    padding: 30px 6% 20px;
+  }
+
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .footer-brand {
+    grid-column: auto;
+  }
+
+  .footer-logo {
+    width: 130px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .footer-bottom p,
+  .footer-bottom span {
+    font-size: 12px;
+  }
+}

@@ -10,7 +10,6 @@ import { Repository } from 'typeorm';
 import { v4 as uuid } from 'uuid';
 import { Ong } from './ong.entity.js';
 import { criaOngDTO } from './dto/criaOng.dto.js';
-import { alteraOngDTO } from './dto/alteraOng.dto.js';
 import { alteraSenhaOngDTO } from './dto/alteraSenhaOng.dto.js';
 import { Usuario } from '../usuario/usuario.entity.js';
 import { atualizaPerfilOngDTO } from './dto/atualizaPerfilOng.dto.js';
@@ -123,48 +122,6 @@ export class ongService {
     }
 
     return this.removerSenha(ong);
-  }
-
-  // Alterar dados da ONG
-  async alterarOngPorId(id: string, dadosAlterados: alteraOngDTO) {
-    const ong = await this.ongRepository.findOne({
-      where: { id },
-    });
-
-    if (!ong) {
-      throw new NotFoundException('ONG não encontrada.');
-    }
-
-    // Verificar se o novo e-mail já pertence a outra ONG
-    if (dadosAlterados.email && dadosAlterados.email !== ong.email) {
-      const emailExistente = await this.ongRepository.findOne({
-        where: { email: dadosAlterados.email },
-      });
-
-      if (emailExistente) {
-        throw new ConflictException('Este e-mail já está cadastrado.');
-      }
-    }
-
-    // Verificar se o novo CNPJ já pertence a outra ONG
-    if (dadosAlterados.cnpj && dadosAlterados.cnpj !== ong.cnpj) {
-      const cnpjExistente = await this.ongRepository.findOne({
-        where: { cnpj: dadosAlterados.cnpj },
-      });
-
-      if (cnpjExistente) {
-        throw new ConflictException('Este CNPJ já está cadastrado.');
-      }
-    }
-
-    // A senha deve ser alterada somente pela função específica
-    const { senha: senhaIgnorada, ...dadosPermitidos } = dadosAlterados;
-
-    Object.assign(ong, dadosPermitidos);
-
-    const ongAtualizada = await this.ongRepository.save(ong);
-
-    return this.removerSenha(ongAtualizada);
   }
 
   // Alterar senha da ONG

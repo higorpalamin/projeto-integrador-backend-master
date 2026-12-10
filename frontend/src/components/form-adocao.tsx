@@ -124,7 +124,11 @@ function FormAdocao({ onFechar, pet }: { onFechar: () => void; pet: Pet }) {
             </p>
           </div>
           <div className="box-card-footer">
-            <button type="button" className="btn-enviar" onClick={onFechar}>
+            <button
+              type="button"
+              className="btn-enviar"
+              onClick={() => navigate('/')}
+            >
               Fechar
             </button>
           </div>

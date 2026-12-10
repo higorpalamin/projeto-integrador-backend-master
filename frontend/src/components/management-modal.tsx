@@ -1,16 +1,16 @@
-import { useState, type FormEvent } from "react";
-import { X } from "lucide-react";
+import { useState, type FormEvent } from 'react';
+import { X } from 'lucide-react';
 
 export interface ManagementField {
   key: string;
   label: string;
-  type?: "text" | "email" | "select";
+  type?: 'text' | 'email' | 'select';
   options?: string[];
   required?: boolean;
   placeholder?: string;
 }
 
-export type ModalMode = "view" | "create" | "edit" | "delete";
+export type ModalMode = 'view' | 'create' | 'edit' | 'delete';
 
 interface ManagementModalProps {
   mode: ModalMode;
@@ -38,18 +38,18 @@ export default function ManagementModal({
     for (const field of fields) {
       base[field.key] =
         initialValues[field.key] ??
-        (field.type === "select" && field.options?.length
+        (field.type === 'select' && field.options?.length && !field.placeholder
           ? field.options[0]
-          : "");
+          : '');
     }
     return base;
   });
 
-  const [erro, setErro] = useState("");
+  const [erro, setErro] = useState('');
 
   function handleFormSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setErro("");
+    setErro('');
 
     for (const field of fields) {
       if (field.required && !values[field.key]?.trim()) {
@@ -59,9 +59,7 @@ export default function ManagementModal({
     }
 
     onSubmit?.(
-      Object.fromEntries(
-        Object.entries(values).map(([k, v]) => [k, v.trim()]),
-      ),
+      Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v.trim()])),
     );
   }
 
@@ -80,13 +78,13 @@ export default function ManagementModal({
           </button>
         </div>
 
-        {mode === "view" && (
+        {mode === 'view' && (
           <>
             <div className="management-modal-details">
               {fields.map((field) => (
                 <div className="management-modal-detail-item" key={field.key}>
                   <span>{field.label}</span>
-                  <strong>{initialValues[field.key] || "—"}</strong>
+                  <strong>{initialValues[field.key] || '—'}</strong>
                 </div>
               ))}
             </div>
@@ -102,16 +100,16 @@ export default function ManagementModal({
           </>
         )}
 
-        {(mode === "create" || mode === "edit") && (
+        {(mode === 'create' || mode === 'edit') && (
           <form onSubmit={handleFormSubmit}>
             <div className="management-modal-fields">
               {fields.map((field) => (
                 <div className="management-modal-field" key={field.key}>
                   <label htmlFor={`field-${field.key}`}>{field.label}</label>
-                  {field.type === "select" && field.options ? (
+                  {field.type === 'select' && field.options ? (
                     <select
                       id={`field-${field.key}`}
-                      value={values[field.key] ?? ""}
+                      value={values[field.key] ?? ''}
                       onChange={(e) =>
                         setValues((prev) => ({
                           ...prev,
@@ -119,6 +117,12 @@ export default function ManagementModal({
                         }))
                       }
                     >
+                      {field.placeholder && (
+                        <option value="" disabled>
+                          {field.placeholder}
+                        </option>
+                      )}
+
                       {field.options.map((opt) => (
                         <option key={opt} value={opt}>
                           {opt}
@@ -128,8 +132,8 @@ export default function ManagementModal({
                   ) : (
                     <input
                       id={`field-${field.key}`}
-                      type={field.type || "text"}
-                      value={values[field.key] ?? ""}
+                      type={field.type || 'text'}
+                      value={values[field.key] ?? ''}
                       placeholder={field.placeholder}
                       onChange={(e) =>
                         setValues((prev) => ({
@@ -164,10 +168,10 @@ export default function ManagementModal({
           </form>
         )}
 
-        {mode === "delete" && (
+        {mode === 'delete' && (
           <>
             <p className="management-modal-confirm-text">
-              {deleteMessage || "Deseja realmente excluir este registro?"}
+              {deleteMessage || 'Deseja realmente excluir este registro?'}
             </p>
             <div className="management-modal-footer">
               <button
@@ -191,4 +195,3 @@ export default function ManagementModal({
     </div>
   );
 }
-

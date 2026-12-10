@@ -57,14 +57,18 @@ const camposCadastro: ManagementField[] = [
   {
     key: 'idade',
     label: 'Idade',
+    type: 'select',
+    options: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10+'],
+    placeholder: 'Selecione a idade',
     required: true,
-    placeholder: 'Ex.: 2 anos',
   },
   {
     key: 'porte',
     label: 'Porte',
+    type: 'select',
+    options: ['Pequeno', 'Médio', 'Grande'],
+    placeholder: 'Selecione o porte',
     required: true,
-    placeholder: 'Ex.: Médio',
   },
   {
     key: 'cidade',

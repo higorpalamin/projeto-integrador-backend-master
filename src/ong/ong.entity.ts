@@ -26,6 +26,9 @@ export class Ong {
   @Column({ length: 255, nullable: false })
   telefone: string;
 
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  foto: string | null;
+
   @Column({ length: 255, nullable: false })
   cidade: string;
 
@@ -50,7 +53,7 @@ export class Ong {
     const saltOrRounds = 10;
     this.senha = bcrypt.hashSync(senha, saltOrRounds);
   }
-  
+
   trocaSenha(senha: string) {
     const saltOrRounds = 10;
     this.senha = bcrypt.hashSync(senha, saltOrRounds);

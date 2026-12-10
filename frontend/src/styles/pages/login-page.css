@@ -53,6 +53,24 @@
   transition: all 0.2s ease;
 }
 
+.cadastre-button {
+  padding: 5px;
+
+  background: transparent;
+  border: none;
+
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  &:hover{
+    text-decoration:underline;
+  }
+}
+
 .login-button1 {
   background-color: var(--primary);
   color: var(--popover);

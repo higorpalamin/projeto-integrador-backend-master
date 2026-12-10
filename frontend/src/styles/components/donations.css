@@ -1,122 +1,302 @@
 .donations-container {
+  width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 30px;
+  padding: 20px 0 40px;
 }
+
+/* Cabeçalho */
 
 .header {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  margin-bottom: 20px;
+  text-align: center;
+  margin-bottom: 10px;
   background-color: #fff;
   width: 90%;
-  padding: 20px;
+  max-width: 1200px;
+  padding: 30px 20px;
   border-radius: 18px;
-  box-shadow: 0 0 10px 1px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 10px 1px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
 }
 
 .title {
   color: var(--accent);
-  font-size: xx-large;
+  font-size: 32px;
   font-weight: bolder;
+  margin: 0 0 8px;
 }
 
 .sub-title {
   color: #000;
-  font-size: xx-large;
+  font-size: 28px;
   font-weight: bolder;
+  margin: 0 0 12px;
 }
 
 .info {
   color: var(--muted-foreground);
+  margin: 0;
+  max-width: 700px;
+  line-height: 1.6;
 }
 
+/* Área do PIX e informações */
+
 .container-qrcode {
-  width: 80%;
-  height: min-content;
+  width: 85%;
+  max-width: 1200px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 35px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.card-qrcode {
+  width: 38%;
+  min-width: 280px;
+  padding: 25px;
+  background-color: #fff;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pix {
+  font-weight: bold;
+  text-align: center;
+  margin: 0 0 20px;
+}
+
+.qrcode {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: auto;
+  width: 200px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  background-color: lightgray;
+  border-radius: 18px;
+}
+
+.escanear {
+  margin-top: 20px;
+  text-align: center;
+  font-size: small;
+  color: var(--muted-foreground);
+}
+
+.label {
+  width: 100%;
   display: flex;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  gap: 50px;
-  padding: 50px;
-
-  .card-qrcode {
-    width: 40%;
-    padding: 20px;
-    background-color: #fff;
-    border-radius: 24px;
-    border: 1px solid var(--border);
-
-    .pix {
-      font-weight: bold;
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .qrcode {
-      margin: auto;
-      width: 200px;
-      height: 200px;
-      background-color: lightgray;
-      border-radius: 18px;
-    }
-
-    .escanear {
-      margin-top: 20px;
-      text-align: center;
-      font-size: small;
-      color: var(--muted-foreground);
-    }
-
-    .label {
-      display: flex;
-      flex-direction: row;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      margin-top: 20px;
-      text-align: center;
-      font-size: large;
-      font-weight: bold;
-      padding: 5px 10px;
-      border-radius: 12px;
-      background-color: var(--input-background);
-
-      .button-copiar {
-        border: none;
-        background-color: transparent;
-        color: var(--primary);
-        font-weight: bold;
-
-        &:hover {
-          cursor: pointer;
-        }
-      }
-    }
-  }
+  gap: 10px;
+  margin-top: 20px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 10px;
+  border-radius: 12px;
+  background-color: var(--input-background);
+  box-sizing: border-box;
 }
+
+.label p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.button-copiar {
+  flex-shrink: 0;
+  border: none;
+  background-color: transparent;
+  color: var(--primary);
+  font-weight: bold;
+  padding: 8px;
+}
+
+.button-copiar:hover {
+  cursor: pointer;
+}
+
+/* Informações sobre as doações */
+
+.container-infos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+/* Indicadores de impacto */
 
 .container-impacto {
   background-color: #fff;
-  width: 80%;
-  height: min-content;
-  padding: 20px 50px;
+  width: 85%;
+  max-width: 1200px;
+  min-height: 150px;
+  padding: 25px 35px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   border-radius: 24px;
   border: 1px solid var(--border);
-  box-shadow: 0 0 10px 1px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 10px 1px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
+}
 
+.title-impacto {
+  color: #000;
+  font-size: 24px;
+  font-weight: bolder;
+  text-align: center;
+  margin: 0 0 20px;
+}
+
+.lista-impacto {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Tablets */
+
+@media (max-width: 900px) {
+  .header {
+    width: 92%;
+  }
+
+  .container-qrcode {
+    width: 92%;
+    gap: 20px;
+    padding: 10px;
+  }
+
+  .card-qrcode {
+    width: 42%;
+    min-width: 250px;
+    padding: 20px;
+  }
+
+  .qrcode {
+    width: 170px;
+  }
+
+  .container-impacto {
+    width: 92%;
+  }
+}
+
+/* Celulares */
+
+@media (max-width: 700px) {
+  .donations-container {
+    gap: 20px;
+    padding-top: 10px;
+  }
+
+  .header {
+    width: 94%;
+    padding: 25px 18px;
+  }
+
+  .title {
+    font-size: 26px;
+  }
+
+  .sub-title {
+    font-size: 21px;
+  }
+
+  .info {
+    font-size: 14px;
+  }
+
+  .container-qrcode {
+    width: 94%;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+    padding: 0;
+  }
+
+  .card-qrcode {
+    width: 100%;
+    min-width: 0;
+    max-width: 450px;
+  }
+
+  .qrcode {
+    width: 180px;
+  }
+
+  .container-infos {
+    width: 100%;
+    gap: 15px;
+  }
+
+  .container-impacto {
+    width: 94%;
+    padding: 25px 15px;
+  }
 
   .title-impacto {
-    color: #000;
-    font-size: x-large;
-    font-weight: bolder;
+    font-size: 21px;
+  }
+
+  .lista-impacto {
+    flex-direction: column;
+    gap: 20px;
+  }
+}
+
+/* Celulares pequenos */
+
+@media (max-width: 380px) {
+  .header {
+    padding: 20px 14px;
+  }
+
+  .title {
+    font-size: 23px;
+  }
+
+  .sub-title {
+    font-size: 19px;
+  }
+
+  .label {
+    font-size: 13px;
+    gap: 5px;
+    padding: 8px;
+  }
+
+  .button-copiar {
+    font-size: 12px;
+    padding: 5px;
+  }
+
+  .qrcode {
+    width: 155px;
   }
 }

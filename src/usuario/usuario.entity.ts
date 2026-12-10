@@ -35,6 +35,9 @@ export class Usuario {
   @Column({ length: 255, nullable: false })
   telefone: string;
 
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  foto: string | null;
+
   @Column({ type: 'boolean', nullable: false })
   isUsuario: boolean;
 

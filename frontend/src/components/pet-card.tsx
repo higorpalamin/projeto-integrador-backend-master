@@ -99,56 +99,67 @@ function PetCard({
           {petsVisiveis.map((pet) => (
             <div key={pet.id} className="container-map">
               <div className="container-foto">
-                <img src={pet.image} alt={pet.title} className="pet-image" />
+                <img
+                  src={pet.image}
+                  alt={pet.title}
+                  className="pet-image"
+                  loading="lazy"
+                />
+
+                <span className="pet-status">Disponível</span>
                 <span className="pet-name">{pet.title}</span>
               </div>
 
-              {/* primeira linha */}
-              <div className="container-first">
-                <div className="container-second">
-                  <div>{pet.especie}</div>
-                  <div>{pet.raca}</div>
-                  <div>{pet.sexo}</div>
+              <div className="pet-content">
+                {/* Informações principais */}
+                <div className="pet-info">
+                  <div className="pet-info-principal">
+                    <span>{pet.especie}</span>
+                    <span>{pet.raca}</span>
+                    <span>{pet.sexo}</span>
+                  </div>
+
+                  <span className="pet-idade">
+                    {pet.idade} {String(pet.idade) === '1' ? 'ano' : 'anos'}
+                  </span>
                 </div>
 
-                <div className="badge">{pet.idade}</div>
-              </div>
+                {/* Características */}
+                <div className="container-third">
+                  <span className="badge">
+                    {pet.isVacinado ? 'Vacinado' : 'Não vacinado'}
+                  </span>
 
-              {/* segunda linha */}
-              <div className="container-third">
-                <div className="badge">
-                  {pet.isVacinado ? 'Vacinado' : 'Não Vacinado'}
+                  <span className="badge">
+                    {pet.isCastrado ? 'Castrado' : 'Não castrado'}
+                  </span>
+
+                  <span className="badge">Porte {pet.porte}</span>
                 </div>
 
-                <div className="badge">
-                  {pet.isCastrado ? 'Castrado' : 'Não Castrado'}
+                {/* Localização e responsável */}
+                <div className="pet-responsavel">
+                  <div>
+                    <MapPin size={16} />
+                    <span>{pet.cidade}</span>
+                  </div>
+
+                  <div>
+                    <User size={16} />
+                    <span>{pet.responsavel}</span>
+                  </div>
                 </div>
 
-                <div className="badge">Porte: {pet.porte}</div>
-              </div>
-
-              {/* terceira linha */}
-              <div className="container-four">
-                <div>
-                  <MapPin size={18} />
-                  {pet.cidade}
+                {/* Botão */}
+                <div className="container-button">
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => onHandleVerDetalhes(pet)}
+                  >
+                    Ver detalhes
+                  </button>
                 </div>
-
-                <div>
-                  <User size={18} />
-                  {pet.responsavel}
-                </div>
-              </div>
-
-              {/* quarta linha */}
-              <div className="container-button">
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => onHandleVerDetalhes(pet)}
-                >
-                  Ver Detalhes
-                </button>
               </div>
             </div>
           ))}

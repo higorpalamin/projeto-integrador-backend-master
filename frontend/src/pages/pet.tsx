@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MapPin, User, Heart, ShieldCheck } from 'lucide-react';
 import '../styles/pages/pet-page.css';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
@@ -107,23 +107,39 @@ function PetPage() {
         </div>
 
         <div className="container-body-petpage">
-          <p className="nome-pet">{pet.title}</p>
-
+          {/* Imagem do pet */}
           <div className="container-foto-pet">
             <img src={pet.image} alt={pet.title} className="foto-pet" />
           </div>
 
+          {/* Informações */}
           <div className="informacoes-pet">
-            <div className="container-informacoes-pet">
-              <div className="status-container">
-                <div className="status-pet">
-                  {pet.isVacinado ? 'Vacinado' : 'Não vacinado'}
-                </div>
-
-                <div className="status-pet">
-                  {pet.isCastrado ? 'Castrado' : 'Não castrado'}
-                </div>
+            <div className="pet-cabecalho">
+              <div>
+                <span className="pet-subtitulo">CONHEÇA NOSSO AMIGUINHO</span>
+                <h2 className="nome-pet">{pet.title}</h2>
+                <p className="pet-descricao-curta">
+                  {pet.especie} · {pet.raca} · {pet.sexo}
+                </p>
               </div>
+            </div>
+
+            {/* Saúde */}
+            <div className="status-container">
+              <div className="status-pet">
+                <ShieldCheck size={17} />
+                {pet.isVacinado ? 'Vacinado' : 'Não vacinado'}
+              </div>
+
+              <div className="status-pet">
+                <Heart size={17} />
+                {pet.isCastrado ? 'Castrado' : 'Não castrado'}
+              </div>
+            </div>
+
+            {/* Características */}
+            <div className="secao-informacoes">
+              <h3>Informações do pet</h3>
 
               <div className="body-informacoes-pet">
                 <div className="badge-pet">
@@ -151,30 +167,47 @@ function PetPage() {
                   <p className="informacao-pet">{pet.porte}</p>
                 </div>
               </div>
+            </div>
 
-              <div className="body-informacoes-pet">
-                <div className="badge-pet">
-                  <p className="tipo-informacao">RESPONSÁVEL</p>
-                  <p className="informacao-pet">{pet.responsavel}</p>
+            {/* Responsável */}
+            <div className="secao-informacoes">
+              <h3>Onde encontrar</h3>
+
+              <div className="pet-responsavel">
+                <div>
+                  <MapPin size={18} />
+                  <span>{pet.cidade}</span>
                 </div>
 
-                <div className="badge-pet">
-                  <p className="tipo-informacao">CIDADE</p>
-                  <p className="informacao-pet">{pet.cidade}</p>
+                <div>
+                  <User size={18} />
+                  <span>{pet.responsavel}</span>
                 </div>
               </div>
+            </div>
 
-              {pet.desc && <p>{pet.desc}</p>}
-
-              <div className="container-button-interesse">
-                <button
-                  type="button"
-                  className="button-interesse"
-                  onClick={() => setFormToggle(true)}
-                >
-                  Tenho interesse
-                </button>
+            {/* Descrição */}
+            {pet.desc && (
+              <div className="secao-informacoes descricao-pet">
+                <h3>Sobre o pet</h3>
+                <p>{pet.desc}</p>
               </div>
+            )}
+
+            {/* Interesse */}
+            <div className="container-button-interesse">
+              <button
+                type="button"
+                className="button-interesse"
+                onClick={() => setFormToggle(true)}
+              >
+                <Heart size={19} />
+                Tenho interesse em adotar
+              </button>
+
+              <p className="texto-interesse">
+                Dê uma chance para esse amiguinho encontrar um lar!
+              </p>
             </div>
           </div>
         </div>
