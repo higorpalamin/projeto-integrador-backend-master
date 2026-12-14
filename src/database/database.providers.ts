@@ -6,11 +6,11 @@ export const dataBaseProviders = [
     useFactory: async () => {
       const dataSource = new DataSource({
         type: 'mysql',
-        host: 'localhost',
+        host: '50.116.112.16',
         port: 3306,
-        username: 'root',
-        password: '',
-        database: 'projeto_integrador',
+        username: 'vitali04_adm_sauve',
+        password: 'N#h140523',
+        database: 'vitali04_sauve',
         entities: ['dist/**/*.entity.js'],
         synchronize: true,
       });
