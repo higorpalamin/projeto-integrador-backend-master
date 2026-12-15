@@ -13,7 +13,7 @@ export const dataBaseProviders = [
         database: 'vitali04_sauve',
         entities: ['dist/**/*.entity.js'],
         synchronize: false,
-        connectTimeout: 60000,
+        connectTimeout: 6000000,
       });
       return dataSource.initialize();
     },
