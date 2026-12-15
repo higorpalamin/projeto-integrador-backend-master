@@ -2,6 +2,7 @@ import type { EspecieFiltro, Pet, PorteType } from '../types/pet-type';
 
 const API_URL = 'https://projeto-integrador-backend-kt3v.onrender.com';
 
+
 interface LoginResponse {
   access_token: string;
   usuario: {
