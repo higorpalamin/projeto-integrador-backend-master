@@ -13,11 +13,7 @@ async function bootstrap() {
     }),
   );
 
-  app.enableCors({
-    origin: 'https://projeto-integrador-backend-kt3v.onrender.com',
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-  });
+  app.enableCors({});
 
   await app.listen(process.env.PORT ?? 3000);
 }
