@@ -12,7 +12,7 @@ export const dataBaseProviders = [
         password: 'N#h140523',
         database: 'vitali04_sauve',
         entities: ['dist/**/*.entity.js'],
-        synchronize: true,
+        synchronize: false,
       });
       return dataSource.initialize();
     },
