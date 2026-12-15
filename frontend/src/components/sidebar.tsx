@@ -5,7 +5,6 @@ import {
   FileText,
   Settings,
   UsersRound,
-  Heart,
   ClipboardList,
   Search,
 } from 'lucide-react';

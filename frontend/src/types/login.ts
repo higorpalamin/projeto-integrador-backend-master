@@ -1,6 +1,17 @@
-import { authService } from "../services/api";
-import type { Usuario } from "./usuario";
+import { authService } from '../services/api';
+import type { Usuario } from './usuario';
 
-export function autenticar(email: string, senha: string): Usuario | null {
-  return authService.login(email, senha);
+export async function autenticar(
+  email: string,
+  senha: string,
+): Promise<Usuario | null> {
+  const resposta = await authService.login(email, senha);
+
+  return {
+    id: resposta.usuario.id,
+    nome: resposta.usuario.nome,
+    email: resposta.usuario.email,
+    senha: '',
+    role: resposta.usuario.tipo,
+  };
 }

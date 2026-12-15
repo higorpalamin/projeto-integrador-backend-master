@@ -1,6 +1,6 @@
 import type { EspecieFiltro, Pet, PorteType } from '../types/pet-type';
 
-const API_URL = 'http://localhost:3000';
+const API_URL = 'https://projeto-integrador-backend-kt3v.onrender.com';
 
 interface LoginResponse {
   access_token: string;
@@ -438,6 +438,21 @@ interface PetApi {
     id: string;
     nome: string;
   };
+}
+
+export interface AnimalFormValues {
+  nome: string;
+  especie: string;
+  raca: string;
+  sexo: string;
+  idade: string;
+  isVacinado: string;
+  isCastrado: string;
+  porte: PorteType;
+  cidade: string;
+  responsavel: string;
+  desc: string;
+  image: string;
 }
 
 export const petsService = {

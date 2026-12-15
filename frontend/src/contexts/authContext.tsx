@@ -13,6 +13,7 @@ export interface UsuarioLogado {
 export interface AuthContextType extends UsuarioLogado {
   setUsuario: (usuario: UsuarioLogado) => void;
   logout: () => void;
+  carregandoSessao: boolean;
 }
 
 export const UsuarioLogadoContext = createContext<AuthContextType | null>(null);

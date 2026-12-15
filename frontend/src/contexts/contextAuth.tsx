@@ -101,6 +101,7 @@ export function UsuarioLogadoProvider({ children }: { children: ReactNode }) {
         ...usuario,
         setUsuario,
         logout,
+        carregandoSessao,
       }}
     >
       {children}

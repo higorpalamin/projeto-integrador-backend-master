@@ -9,6 +9,7 @@ import { itemToValues, useManagementModal } from '../hooks/useManagementModal';
 import { UsuarioLogadoContext } from '../contexts/authContext';
 import { petsService } from '../services/api';
 import MensagemToast from '../components/mensagem-toast';
+import type { PorteType } from '../types/pet-type';
 
 interface AnimalOng {
   id: string;
@@ -204,9 +205,18 @@ function MeusAnimais() {
     carregarAnimais();
   }, [context?.id, context?.role]);
 
+  function isPorteType(porte: string): porte is PorteType {
+    return ['Pequeno', 'Médio', 'Grande'].includes(porte);
+  }
+
   async function salvarAnimal(values: Record<string, string>) {
     if (!context?.token) {
       setErro('Sessão expirada. Faça login novamente.');
+      return;
+    }
+
+    if (!isPorteType(values.porte)) {
+      setErro('Selecione um porte válido para o animal.');
       return;
     }
 
@@ -235,7 +245,6 @@ function MeusAnimais() {
         setMensagem('Animal cadastrado com sucesso!');
       } else if (modalState?.mode === 'edit' && modalState.item) {
         await petsService.alterar(modalState.item.id, dados, context.token);
-
         setMensagem('Animal alterado com sucesso!');
       }
 
